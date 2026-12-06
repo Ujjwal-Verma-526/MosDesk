@@ -1,9 +1,10 @@
 import type { Paper } from '../types'
+import { PAPER_2024 } from './official-2024'
 
 /**
  * Official ME-201 end-term papers, transcribed word for word from the scans in source/.
  * Scans on hand (E:\\MOS ENDSEM): 2018, 2019, 2022, 2024 (PDF) and 2025 (three JPEGs, pages 1, 2-3, 4).
- * None are transcribed yet. Each needs its own `format`, since the layout is not assumed.
+ * Each paper is in its own file and declares its own `format`, since the layouts differ.
  * Scans carry roll numbers: never commit them, never transcribe the roll numbers.
  */
-export const OFFICIAL_PAPERS: Paper[] = []
+export const OFFICIAL_PAPERS: Paper[] = [PAPER_2024]

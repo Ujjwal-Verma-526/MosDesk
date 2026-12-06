@@ -738,20 +738,6 @@ Check: $53.68+26.32=80=P/A$.`,
 The smaller value controls: **$P_{max}=60$ kN** (normal stress governs).`,
   },
   {
-    id: 'q-u1-weld-2022',
-    topicId: 'u1-axial-stress',
-    type: 'numerical',
-    difficulty: 1,
-    prompt: 'A bar 50 mm wide and 25 mm thick carries an axial load of 10 kN. It is joined by a weld at 60° to the horizontal (the bar axis). Find the shear stress parallel to the weld and the normal stress perpendicular to it. (Nov 2022 Q4 a)',
-    source: { kind: 'generated' },
-    solution: md`$\sigma_0=P/A=\dfrac{10\,000}{50(25)}=8$ MPa.
-
-The weld is at 60° to the axis, so it makes $\theta=30°$ with the cross section (Pytel’s angle):
-$$\sigma_\theta=\sigma_0\cos^2\theta=8(0.75)=6\ \text{MPa},\qquad \tau_\theta=\frac{\sigma_0}{2}\sin2\theta=4\sin60°=3.46\ \text{MPa}$$
-
-![Normal and shear stress on an inclined plane of a bar in tension (Pytel Fig. 1.9).](diagram:inclined-plane)`,
-  },
-  {
     id: 'q-u1-mcq-poisson',
     topicId: 'u1-strain',
     type: 'mcq',

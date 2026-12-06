@@ -335,6 +335,20 @@ const defs: Record<string, Def> = {
   'failure-khurmi314': envelope('Shaft state at d = 92.6 mm', 'u2-failure', 'Principal stresses 128 and −32 MPa at d = 92.6 mm, σt = 160 MPa: on the Tresca hexagon, inside the von Mises ellipse (Khurmi Ex 31.4).', [{ a: 0.8, b: -0.2, name: 'd = 92.6 mm' }]),
   'failure-khurmi318': envelope('Thrust plus torsion', 'u2-failure', 'Principal stresses 30 and −120 MPa against σY = 300 MPa: Tresca F.O.S. 2.0, von Mises 2.18 (Khurmi Ex 31.8, corrected).', [{ a: 0.1, b: -0.4, name: '(30, −120) MPa' }]),
 
+  /* ---- Past papers: beams not solved elsewhere ---- */
+  'beam-2024': beam('Cantilever with a UDL (Nov 2024 Q2 a)', 'u3-sfd-bmd', 'Cantilever 2 m, built in at the left, free end A, 1 kN/m over the whole length: R = 2 kN, wall moment 2 kN·m.', {
+    spec: { length: 2, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'udl', x1: 0, x2: 2, w: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'wall' }, { x: 2, name: 'A' }],
+  }),
+  'beam-2024-defl': beam('Cantilever with a UDL: deflection (Nov 2024 Q2 b)', 'u3-deflection', 'The same cantilever with EI = 1.4 kN·m² (10 × 20 mm section, E = 210 GPa assumed): θA = 0.95 rad, yA = 1.43 m by the formulas, far beyond small deflections.', {
+    spec: { length: 2, EI: 1.4, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'udl', x1: 0, x2: 2, w: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'wall' }, { x: 2, name: 'A' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+
   /* ---- Unit 1: strain, compound bars, temperature, strain energy, impact ---- */
   'stress-strain': book('fig-2-3', 'Stress–strain diagram of mild steel', 'u1-strain', 'Pytel Fig. 2.3', 'Stress–strain diagram from the standard tension test on a structural steel specimen: proportional limit, elastic limit, yield point, ultimate strength, nominal and true rupture strength.'),
   'offset-yield': book('fig-2-5', 'Yield stress by the 0.2 % offset method', 'u1-strain', 'Pytel Fig. 2.5', 'Determining the yield point of a material with no clear yield by the 0.2 % offset method.'),
