@@ -381,6 +381,76 @@ Each slice also adds $x'\,d\theta$ to the vertical distance between $B$ and the 
     ],
     diagrams: ['moment-area-1', 'moment-area-2', 'beam-sp63', 'beam-q-cant-defl'],
   },
+  {
+    id: 'u3-castigliano',
+    unitId: 'u3',
+    title: 'Strain energy in bending and Castigliano’s theorem',
+    summary:
+      'Strain energy stored in a bent beam, U = ∫M²/(2EI) dx, and Castigliano’s theorem δ = ∂U/∂P, with a dummy load when no load acts where the deflection is wanted.',
+    syllabusPhrases: ['strain energy in bending', 'Castigliano’s theorems'],
+    coverage: 'full',
+    highlighted: true,
+    refs: [
+      { chapter: 12, section: '§12.2', pages: '426–436' },
+      { book: 'khurmi', chapter: 29, section: '§29.2–29.7', pages: '630–670' },
+    ],
+    sections: [
+      {
+        id: 'strain-energy',
+        title: 'Strain energy of bars and beams (§12.2b)',
+        body: md`Work done by a gradually applied load is stored as **strain energy** $U$ (the load rises from 0, so the work is $\tfrac12\times$load$\times$displacement).
+
+| Loading | Strain energy |
+|---|---|
+| axial force $P$ | $U=\displaystyle\int_0^L\frac{P^2}{2EA}\,dx$ |
+| torque $T$ | $U=\displaystyle\int_0^L\frac{T^2}{2GJ}\,dx$ |
+| bending moment $M$ | $U=\displaystyle\int_0^L\frac{M^2}{2EI}\,dx$ |
+
+The bending result follows from a beam bent by a couple $M$ into an arc of radius $\rho$: the end rotates through $\theta=L/\rho=ML/EI$, so $U=\tfrac12M\theta=\dfrac{M^2L}{2EI}$, and for varying $M$ the same over each $dx$.
+
+Shear deformation adds a little more, but in slender beams it is negligible next to bending.
+
+![Simply supported beam, 4 m, 6 kN/m: its parabolic BMD; U = ∫M²/2EI dx = w²L⁵/240EI = 53.3 N·m for EI = 2880 kN·m² (computed).](diagram:beam-q-u-udl)`,
+      },
+      {
+        id: 'castigliano',
+        title: 'Castigliano’s theorem (§12.2c)',
+        body: md`> [!DEF] Castigliano’s theorem
+> If an elastic body in equilibrium carries loads $F_1, F_2, \dots$, the displacement of the point of application of $F_i$, in the direction of $F_i$, is
+> $$\delta_i=\frac{\partial U}{\partial F_i}$$
+> If $F_i$ is a couple, $\partial U/\partial F_i$ is the rotation at that point.
+
+**Proof in one line:** apply $dF_i$ last and $U$ grows by $\frac{\partial U}{\partial F_i}dF_i$; apply it first and it does work $dF_i\,\delta_i$ while the other loads act. The order does not change $U$, so $\delta_i=\partial U/\partial F_i$.
+
+For beams, differentiate **inside** the integral before integrating:
+$$\delta_i=\int_0^L\frac{M}{EI}\,\frac{\partial M}{\partial F_i}\,dx$$
+
+**Dummy load.** If no load acts where the deflection is wanted, add a fictitious load $Q$ there (a couple for a slope), differentiate, then set $Q=0$ before integrating.
+
+**Redundants.** If $Q$ is a redundant reaction at a rigid support, $\partial U/\partial Q=0$ gives the extra equation (Pytel Eq. 12.10c).
+
+![Cantilever, 4 m, with 10 kN/m on the outer half: the free-end deflection by Castigliano is 41wL⁴/384EI = 13.7 mm for EI = 20 000 kN·m² (computed).](diagram:beam-q-cast-half)`,
+      },
+    ],
+    keyPoints: [
+      'U = ∫M²/(2EI) dx in bending (∫P²/2EA axial, ∫T²/2GJ torsion).',
+      'Castigliano: δ = ∂U/∂P in the direction of P; θ = ∂U/∂M for a couple.',
+      'Differentiate under the integral: δ = ∫ (M/EI)(∂M/∂P) dx.',
+      'No load at the point? Add a dummy load Q, differentiate, set Q = 0, then integrate.',
+      'Redundant reaction R at a rigid support: ∂U/∂R = 0.',
+    ],
+    misconceptions: [
+      'δ = ∂U/∂P gives the displacement in the direction of P only; for another direction a dummy load in that direction is needed.',
+      'Set the dummy load to zero after differentiating, not before.',
+    ],
+    flashcards: [
+      { id: 'fc-u3-ca1', front: 'Strain energy stored in bending?', back: 'U = ∫₀ᴸ M²/(2EI) dx.' },
+      { id: 'fc-u3-ca2', front: 'State Castigliano’s (first) theorem.', back: 'δᵢ = ∂U/∂Fᵢ: the partial derivative of the strain energy with respect to a load is the displacement of its point in its direction.' },
+      { id: 'fc-u3-ca3', front: 'What is a dummy load in Castigliano’s method?', back: 'A fictitious load Q put where a deflection is wanted; differentiate U with respect to Q, then set Q = 0.' },
+      { id: 'fc-u3-ca4', front: 'Strain energy of a cantilever with a tip load W?', back: 'U = W²L³/(6EI), so δ = ∂U/∂W = WL³/(3EI).' },
+    ],
+    diagrams: ['beam-q-u-udl', 'beam-q-cast-half', 'beam-q-cast-ss'],
+  },
 ]
 
 export const examples: WorkedExample[] = [
@@ -688,6 +758,65 @@ $\delta_D=\theta_A(1.0)-t_{D/A}=(6.510-0.814)\times10^{-3}=5.70\times10^{-3}$ m 
     answer: md`$\theta_A=6.51\times10^{-3}$ rad ($0.373°$, clockwise); $\delta_D=5.70$ mm downward.`,
     concept: 'In a simply supported beam the tangent at a support is inclined; find its slope from the deviation of the other support, then subtract the deviation of the point.',
     checkNote: 'Matches Pytel (6.510 × 10⁻³ rad, 5.70 mm) and the double-integration result of Sample Problem 6.3.',
+  },
+  {
+    id: 'ex-u3-cast-half',
+    topicId: 'u3-castigliano',
+    title: 'Castigliano: cantilever with a UDL on its outer half',
+    source: { kind: 'textbook', ref: 'Example 29.10', page: 652, book: 'khurmi' },
+    difficulty: 3,
+    statement: md`A cantilever of length $L$ carries a UDL $w$ from its free end to its mid-length. Using Castigliano’s theorem find the deflection of the free end due to bending.
+
+![The cantilever with w on the outer half, its BMD and elastic curve (computed for L = 4 m, w = 10 kN/m, EI = 20 000 kN·m²: 13.7 mm).](diagram:beam-q-cast-half)`,
+    given: ['Cantilever, length L, constant EI', 'UDL w on the half next to the free end'],
+    find: ['δ at the free end'],
+    approach: md`No point load at the free end, so add a dummy load $W$ there. Measure $x$ from the free end so the FBD needs no reactions.`,
+    steps: [
+      {
+        label: 'Moments with the dummy load',
+        work: md`For $0<x<L/2$: $M=-Wx-\dfrac{wx^2}{2}$. For $L/2<x<L$: $M=-Wx-\dfrac{wL}{2}\left(x-\dfrac{L}{4}\right)$. In both, $\dfrac{\partial M}{\partial W}=-x$.`,
+      },
+      {
+        label: 'Castigliano with W = 0',
+        work: md`$$EI\,\delta=\int_0^{L/2}\frac{wx^2}{2}\,x\,dx+\int_{L/2}^{L}\frac{wL}{2}\left(x-\frac{L}{4}\right)x\,dx$$
+First integral: $\dfrac{w}{8}\left(\dfrac{L}{2}\right)^4=\dfrac{wL^4}{128}$.
+Second: $\dfrac{wL}{2}\left[\dfrac{x^3}{3}-\dfrac{Lx^2}{8}\right]_{L/2}^{L}=\dfrac{wL}{2}\left(\dfrac{5L^3}{24}-\dfrac{L^3}{96}\right)=\dfrac{19wL^4}{192}$.`,
+      },
+      {
+        label: 'Result',
+        work: md`$$\delta=\frac{wL^4}{EI}\left(\frac{3}{384}+\frac{38}{384}\right)=\frac{41\,wL^4}{384\,EI}$$
+For $L=4$ m, $w=10$ kN/m, $EI=20\,000$ kN·m²: $\delta=13.7$ mm.
+
+![Elastic curve of the cantilever: 13.67 mm at the free end (computed).](diagram:beam-q-cast-half)`,
+      },
+    ],
+    answer: md`$\delta_{free}=\dfrac{41\,wL^4}{384\,EI}$ (downward).`,
+    concept: 'A dummy load at the point turns Castigliano into a deflection formula: δ = ∫(M/EI)(∂M/∂W)dx with W set to zero.',
+    checkNote: 'Integrated by hand; the beam solver gives 13.667 mm for the numerical case, equal to 41wL⁴/384EI.',
+  },
+  {
+    id: 'ex-u3-cast-ss',
+    topicId: 'u3-castigliano',
+    title: 'Castigliano with a dummy load: SS beam with a UDL',
+    source: { kind: 'textbook', ref: 'Example 29.16', page: 659, book: 'khurmi' },
+    difficulty: 2,
+    statement: md`A beam simply supported over 3 m carries 20 kN/m over the whole span; $EI=2.25$ MN·m². Using Castigliano’s theorem find the deflection at the centre.
+
+![SS beam, 3 m, 20 kN/m: BMD and elastic curve, 9.38 mm at midspan (computed).](diagram:beam-q-cast-ss)`,
+    given: ['L = 3 m, w = 20 kN/m', 'EI = 2250 kN·m²'],
+    find: ['δ at midspan'],
+    approach: md`Place a dummy load $W$ at midspan; by symmetry integrate over the left half and double.`,
+    steps: [
+      { label: 'Moment in the left half', work: md`Reactions $\dfrac{wL}{2}+\dfrac{W}{2}$. For $0<x<L/2$: $M=\left(\dfrac{wL}{2}+\dfrac{W}{2}\right)x-\dfrac{wx^2}{2}$, $\dfrac{\partial M}{\partial W}=\dfrac{x}{2}$.` },
+      {
+        label: 'Castigliano with W = 0',
+        work: md`$$EI\,\delta=2\int_0^{L/2}\left(\frac{wLx}{2}-\frac{wx^2}{2}\right)\frac{x}{2}\,dx=\frac{w}{2}\left[\frac{Lx^3}{3}-\frac{x^4}{4}\right]_0^{L/2}=\frac{w}{2}\left(\frac{L^4}{24}-\frac{L^4}{64}\right)=\frac{5wL^4}{384}$$`,
+      },
+      { label: 'Numbers', work: md`$\delta=\dfrac{5(20)(3)^4}{384(2250)}=9.375\times10^{-3}$ m $=9.38$ mm.` },
+    ],
+    answer: md`$\delta_{centre}=\dfrac{5wL^4}{384EI}=9.38$ mm.`,
+    concept: 'Castigliano reproduces the standard result; symmetry halves the work.',
+    checkNote: 'Hand result equals 5wL⁴/384EI; the beam solver gives 9.375 mm.',
   },
 ]
 
@@ -1004,6 +1133,53 @@ It is quicker when the slope or deflection is wanted **at one particular point**
 
 ![Elastic curve and M/EI diagram with the tangential deviation t_B/A (Pytel Fig. 6.5).](diagram:moment-area-2)`,
   },
+  {
+    id: 'q-u3-ca-mcq1',
+    topicId: 'u3-castigliano',
+    type: 'mcq',
+    difficulty: 1,
+    prompt: 'The strain energy stored in a beam due to bending is',
+    options: ['∫ M/(2EI) dx', '∫ M²/(2EI) dx', '∫ M²/(EI) dx', '∫ M²/(2GJ) dx'],
+    answer: 1,
+    solution: md`$U=\tfrac12M\theta$ for each slice with $d\theta=\frac{M}{EI}dx$, so $U=\int\frac{M^2}{2EI}dx$. ($T^2/2GJ$ is torsion.)`,
+    source: { kind: 'textbook', ref: 'Eq. 12.8', page: 427 },
+  },
+  {
+    id: 'q-u3-ca-mcq2',
+    topicId: 'u3-castigliano',
+    type: 'mcq',
+    difficulty: 2,
+    prompt: 'To find the slope at a point of a beam where no couple acts, using Castigliano’s theorem, one should',
+    options: ['differentiate U with respect to the nearest point load', 'apply a dummy couple at the point, differentiate U with respect to it, then set it to zero', 'apply a dummy force and set it to zero before differentiating', 'use θ = U/M'],
+    answer: 1,
+    solution: md`A rotation is the work-absorbing displacement of a couple: add a dummy couple $M_0$, use $\theta=\partial U/\partial M_0$, then put $M_0=0$ (after differentiating).`,
+    source: { kind: 'textbook', ref: '§12.2c, Eq. 12.10b', page: 429 },
+  },
+  {
+    id: 'q-u3-ca-u',
+    topicId: 'u3-castigliano',
+    type: 'numerical',
+    difficulty: 1,
+    prompt: 'A beam 4 m long, simply supported at its ends, carries a UDL of 6 kN/m. Find the strain energy stored. E = 200 GPa, I = 1440 cm⁴.',
+    source: { kind: 'textbook', ref: 'Example 29.6', page: 637, book: 'khurmi' },
+    solution: md`$EI=200\times10^6(1440\times10^{-8})=2880$ kN·m². With $M=\dfrac{wLx}{2}-\dfrac{wx^2}{2}$:
+$$U=\int_0^L\frac{M^2}{2EI}dx=\frac{w^2L^5}{240EI}=\frac{6^2(4)^5}{240(2880)}=0.0533\ \text{kN·m}=53.3\ \text{N·m}$$
+
+![The beam and its parabolic BMD (peak wL²/8 = 12 kN·m) whose M² is integrated (computed).](diagram:beam-q-u-udl)`,
+  },
+  {
+    id: 'q-u3-ca-deriv',
+    topicId: 'u3-castigliano',
+    type: 'derivation',
+    difficulty: 2,
+    prompt: 'Show that the strain energy of a cantilever of length l with a load W at its free end is W²l³/(6EI), and hence find the free-end deflection.',
+    source: { kind: 'textbook', ref: 'Example 29.3', page: 634, book: 'khurmi' },
+    solution: md`With $x$ from the free end, $M=-Wx$:
+$$U=\int_0^l\frac{W^2x^2}{2EI}dx=\frac{W^2l^3}{6EI}$$
+By Castigliano, $\delta=\dfrac{\partial U}{\partial W}=\dfrac{Wl^3}{3EI}$. (Equivalently, $U=\tfrac12W\delta$ gives the same $\delta$.)
+
+![Cantilever with a tip load: triangular BMD and the elastic curve (computed for 10 kN, 2 m, EI = 20 000 kN·m²: 1.33 mm).](diagram:beam-q-cant-defl)`,
+  },
 ]
 
 export const formulas: Formula[] = [
@@ -1163,5 +1339,34 @@ export const formulas: Formula[] = [
     meaning: 'Slope change = area of M/EI; tangential deviation = first moment of that area about B.',
     important: true,
     ref: { chapter: 6, section: '§6.4a', pages: '220–221' },
+  },
+  {
+    id: 'f-u3-strain-energy',
+    topicId: 'u3-castigliano',
+    name: 'Strain energy (axial, torsion, bending)',
+    latex: 'U=\\int_0^L\\dfrac{P^2}{2EA}dx+\\int_0^L\\dfrac{T^2}{2GJ}dx+\\int_0^L\\dfrac{M^2}{2EI}dx',
+    vars: [
+      { sym: 'U', meaning: 'strain energy', unit: 'N·m' },
+      { sym: 'EI', meaning: 'flexural rigidity', unit: 'N·m²' },
+    ],
+    conditions: 'Linear-elastic, loads applied gradually.',
+    meaning: 'Energy stored by each kind of loading adds up.',
+    important: true,
+    ref: { chapter: 12, section: 'Eqs. 12.4–12.8', pages: '426–428' },
+  },
+  {
+    id: 'f-u3-castigliano',
+    topicId: 'u3-castigliano',
+    name: 'Castigliano’s theorem',
+    latex: '\\delta_i=\\dfrac{\\partial U}{\\partial F_i}=\\int_0^L\\dfrac{M}{EI}\\dfrac{\\partial M}{\\partial F_i}\\,dx',
+    vars: [
+      { sym: 'F_i', meaning: 'load (or dummy load) at the point', unit: 'N' },
+      { sym: '\\delta_i', meaning: 'displacement of that point in the direction of F_i', unit: 'm' },
+    ],
+    conditions: 'Linear-elastic body in equilibrium; dummy load set to zero after differentiating.',
+    meaning: 'A couple gives a rotation; a redundant reaction at a rigid support gives ∂U/∂R = 0.',
+    important: true,
+    related: ['f-u3-strain-energy'],
+    ref: { chapter: 12, section: 'Eqs. 12.9–12.10', pages: '428–429' },
   },
 ]

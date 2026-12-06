@@ -166,6 +166,28 @@ const defs: Record<string, Def> = {
     deflScale: { factor: 1000, unit: 'mm' },
   }),
 
+  /* ---- Unit 3: strain energy and Castigliano ---- */
+  'beam-q-u-udl': beam('Strain energy of a SS beam with a UDL', 'u3-castigliano', 'Simply supported beam, 4 m, with 6 kN/m (EI = 2880 kN·m²).', {
+    spec: { length: 4, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 4 }], loads: [{ kind: 'udl', x1: 0, x2: 4, w: 6 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 4, name: 'B' }],
+    panels: ['load', 'bmd'],
+  }),
+  'beam-q-cast-half': beam('Cantilever with UDL on the outer half', 'u3-castigliano', 'Cantilever, 4 m, built in at A, with 10 kN/m from mid-length to the free end B; EI = 20 000 kN·m².', {
+    spec: { length: 4, EI: 2e4, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'udl', x1: 2, x2: 4, w: 10 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 4, name: 'B' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+  'beam-q-cast-ss': beam('SS beam with UDL: centre deflection', 'u3-castigliano', 'Simply supported beam, 3 m, with 20 kN/m; EI = 2250 kN·m².', {
+    spec: { length: 3, EI: 2250, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'udl', x1: 0, x2: 3, w: 20 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 3, name: 'B' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+
   /* ---- Unit 1 ---- */
   'internal-deformations': book('fig-1-4', 'Deformations produced by P, V, T and M', 'u1-axial-stress', 'Pytel Fig. 1.4', 'Deformations produced by the components of the internal force and couple: elongation, shear, twisting and bending.'),
   'stress-components': book('fig-1-5', 'Normal and shear stress at a point', 'u1-axial-stress', 'Pytel Fig. 1.5', 'Normal and shear stress acting on a cross section at point O.'),
