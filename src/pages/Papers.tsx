@@ -292,7 +292,7 @@ function PartBlock({ part, locked, showAll }: { part: PaperPart; locked: boolean
   return (
     <section id={part.id} className="scroll-mt-32">
       <div className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-2 sm:grid-cols-[32px_minmax(0,1fr)_auto] sm:gap-x-4">
-        <span className="num pt-[3px] text-[13px] font-medium text-ink-2">{part.label === 'or' ? '' : `(${part.label})`}</span>
+        <span className="num pt-[3px] text-[13px] font-medium text-ink-2">{part.label === 'or' || part.label === '' ? '' : `(${part.label})`}</span>
         <div className="min-w-0">
           <Markdown tight>{part.prompt}</Markdown>
         </div>

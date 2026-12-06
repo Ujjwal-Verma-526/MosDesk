@@ -349,6 +349,26 @@ const defs: Record<string, Def> = {
     deflScale: { factor: 1000, unit: 'mm' },
   }),
 
+  'sec-2025-q2': torsionSection('Hollow shaft at its torque limit (Dec 2025 Q2)', 'u4-circular-shafts', 'Hollow shaft 100/80 mm at T = 3.36 kN·m, the twist limit: 23.2 MPa at the bore, 29.0 MPa at the surface, well under 70 MPa.', 0.1, 3358.6, 0.08),
+  'beam-2025-q4': beam('Beam with a couple and a point load (Dec 2025 Q4)', 'u3-sfd-bmd', 'Pytel P5.12: pin at A, clockwise 5 kN·m at B, 2 kN at C, roller at D (1 m spacing). R_A = 1 kN down, R_D = 3 kN up; M jumps from −1 to +4 kN·m at B.', {
+    spec: { length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'moment', x: 1, M: -5 }, { kind: 'point', x: 2, P: 2 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'B' }, { x: 2, name: 'C' }, { x: 3, name: 'D' }],
+  }),
+  'beam-2025-q5': beam('Partial UDL on a circular beam (Dec 2025 Q5)', 'u3-sfd-bmd', 'Pytel P5.23 with D = 1 cm: span 3 m, w0 = 5.52 N/m over the last 2 m. Mmax = 0.889 w0 = 4.91 N·m at 1.667 m from A.', {
+    spec: { length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'udl', x1: 1, x2: 3, w: 5.52 }] },
+    units: { F: 'N', L: 'm' },
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'B' }, { x: 3, name: 'C' }],
+  }),
+  'beam-2025-q7': beam('Beam under two end couples (Dec 2025 Q7)', 'u3-deflection', 'Pytel P6.8: span 3.6 m, clockwise couples 9.6 kN·m at A and 6.6 kN·m at B, EI = 276.5 kN·m² (160 × 120 mm, E = 12 GPa). vmax = 12.71 mm at 1.042 m.', {
+    spec: { length: 3.6, EI: 276.48, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3.6 }], loads: [{ kind: 'moment', x: 0, M: -9.6 }, { kind: 'moment', x: 3.6, M: -6.6 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 3.6, name: 'B' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+  'clamp-p816': book('fig-p8-16', 'Cast-iron C-clamp', 'u3-bending-stress', 'Pytel Fig. P8.16', 'C-clamp with section m-n 60 mm from the screw: I = 7800 mm⁴, A = 130 mm², fibres 14 mm and 11 mm from the centroidal axis (Dec 2025 Q9).'),
+
   /* ---- Unit 1: strain, compound bars, temperature, strain energy, impact ---- */
   'stress-strain': book('fig-2-3', 'Stress–strain diagram of mild steel', 'u1-strain', 'Pytel Fig. 2.3', 'Stress–strain diagram from the standard tension test on a structural steel specimen: proportional limit, elastic limit, yield point, ultimate strength, nominal and true rupture strength.'),
   'offset-yield': book('fig-2-5', 'Yield stress by the 0.2 % offset method', 'u1-strain', 'Pytel Fig. 2.5', 'Determining the yield point of a material with no clear yield by the 0.2 % offset method.'),
