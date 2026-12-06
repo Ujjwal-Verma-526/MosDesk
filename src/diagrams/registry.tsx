@@ -8,7 +8,7 @@ import { RectTorsion } from './sketches'
 import { FailureEnvelope, MohrDiagram, StressElements, type MohrProps } from './MohrDiagram'
 import { ColumnCurve, ColumnModes } from './ColumnDiagram'
 import { RadialStress } from './CylinderDiagram'
-import { AxialBar, RigidBarWires, RingOnCylinder } from './axial'
+import { AxialBar, CrossFrame, RigidBarWires, RingOnCylinder } from './axial'
 import { Plot } from './Plot'
 import { hollowDisc, lame, shrinkFit, solidDisc, uniformStrengthThickness } from '../lib/cylinder'
 import { HelicalSpring, LeafSpring, SpiralSpring, SpringSystems } from './springs'
@@ -368,6 +368,21 @@ const defs: Record<string, Def> = {
     deflScale: { factor: 1000, unit: 'mm' },
   }),
   'clamp-p816': book('fig-p8-16', 'Cast-iron C-clamp', 'u3-bending-stress', 'Pytel Fig. P8.16', 'C-clamp with section m-n 60 mm from the screw: I = 7800 mm⁴, A = 130 mm², fibres 14 mm and 11 mm from the centroidal axis (Dec 2025 Q9).'),
+
+  'frame-2019': sketch('Frame with crossed bars (Nov 2019 Q1 a)', 'u1-axial-stress', 'AE and BD cross at their mid-points F; links DC and EC carry 1000 N at C; all bars at 45°. Pin forces: A and B 1581 N, F 2000 N (statics, outside the syllabus).', ({ label }) => <CrossFrame label={label} />),
+  'beam-2019': beam('Overhanging beam with a tip load (Nov 2019 Q2 a)', 'u3-sfd-bmd', 'Pin at A, roller at B (2 m), 1 kN at the free end C (3 m): R_A = 0.5 kN down, R_B = 1.5 kN up; M = −1 kN·m over B.', {
+    spec: { length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 2 }], loads: [{ kind: 'point', x: 3, P: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 2, name: 'B' }, { x: 3, name: 'C' }],
+  }),
+  'beam-2019-defl': beam('Overhanging beam: deflection (Nov 2019 Q2 b)', 'u3-deflection', 'The same beam with EI = 1.4 kN·m² (10 × 20 mm, E = 210 GPa): the span rises 0.18 m and the tip drops 0.71 m by the formulas, far beyond small deflections.', {
+    spec: { length: 3, EI: 1.4, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 2 }], loads: [{ kind: 'point', x: 3, P: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 2, name: 'B' }, { x: 3, name: 'C' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+  'sec-2019-q3b': torsionSection('Hollow shaft, d = D/2 (Nov 2019 Q3 b)', 'u4-circular-shafts', 'D = 100 mm, d = 50 mm, T = 35 kN·m: 95.1 MPa at the bore, 190.1 MPa at the surface.', 0.1, 35e3, 0.05),
 
   /* ---- Unit 1: strain, compound bars, temperature, strain energy, impact ---- */
   'stress-strain': book('fig-2-3', 'Stress–strain diagram of mild steel', 'u1-strain', 'Pytel Fig. 2.3', 'Stress–strain diagram from the standard tension test on a structural steel specimen: proportional limit, elastic limit, yield point, ultimate strength, nominal and true rupture strength.'),

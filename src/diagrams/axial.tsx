@@ -234,3 +234,78 @@ export function RingOnCylinder({ d, t, dT, sigma, p, label }: { d: string; t: st
     </Sketch>
   )
 }
+
+/**
+ * Nov 2019 Q1(a): two bars AE and BD crossing at their mid-points F (pinned), pinned to a wall
+ * at A and B, with links DC and EC carrying 1000 N at C. Every bar at 45°. Geometry taken as
+ * A(0, 2a), B(0, 0), D(2a, 2a), E(2a, 0), C(3a, a); pin resultants from the solution.
+ */
+export function CrossFrame({ label }: { label: string }) {
+  const a = 70
+  const ox = 110
+  const oy = 250
+  const P = (x: number, y: number): [number, number] => [ox + a * x, oy - a * y]
+  const A = P(0, 2)
+  const B = P(0, 0)
+  const D = P(2, 2)
+  const E = P(2, 0)
+  const C = P(3, 1)
+  const F = P(1, 1)
+  const bar = (p: [number, number], q: [number, number], ink: Ink, w: number) => <Line d={`M${p[0]},${p[1]} L${q[0]},${q[1]}`} ink={ink} width={w} />
+  const pin = (p: [number, number]) => <circle cx={p[0]} cy={p[1]} r={5} fill="var(--fill)" stroke={INK.ink} strokeWidth={1.4} />
+  return (
+    <Sketch w={560} h={300} label={label}>
+      <Wall x={ox - 16} y={A[1] - 30} w={16} h={B[1] - A[1] + 60} />
+      {bar(A, E, 'cool', 4)}
+      {bar(B, D, 'cool', 4)}
+      {bar(D, C, 'ink', 2)}
+      {bar(E, C, 'ink', 2)}
+      {[A, B, D, E, C, F].map((p, i) => (
+        <g key={i}>{pin(p)}</g>
+      ))}
+      <Arrow x1={C[0]} y1={C[1] + 8} x2={C[0]} y2={C[1] + 54} ink="heat" width={2.2} />
+      <T x={C[0] + 8} y={C[1] + 44} anchor="start" size={12} ink="heat">
+        1000 N
+      </T>
+      <T x={A[0] + 10} y={A[1] - 10} anchor="start" size={13} bold>
+        A
+      </T>
+      <T x={B[0] + 10} y={B[1] + 20} anchor="start" size={13} bold>
+        B
+      </T>
+      <T x={D[0] + 8} y={D[1] - 10} anchor="start" size={13} bold>
+        D
+      </T>
+      <T x={E[0] + 8} y={E[1] + 20} anchor="start" size={13} bold>
+        E
+      </T>
+      <T x={C[0] + 10} y={C[1] - 6} anchor="start" size={13} bold>
+        C
+      </T>
+      <T x={F[0]} y={F[1] - 12} size={13} bold>
+        F
+      </T>
+      <T x={F[0] + 14} y={F[1] + 6} anchor="start" size={10} ink="muted">
+        45°
+      </T>
+      <T x={420} y={70} anchor="start" size={12} bold>
+        pin forces
+      </T>
+      <T x={420} y={92} anchor="start" size={12} ink="cool">
+        A: 1581 N
+      </T>
+      <T x={420} y={112} anchor="start" size={12} ink="cool">
+        B: 1581 N
+      </T>
+      <T x={420} y={132} anchor="start" size={12} ink="cool">
+        F: 2000 N
+      </T>
+      <T x={420} y={160} anchor="start" size={11} ink="muted">
+        DC: 707 N (T)
+      </T>
+      <T x={420} y={178} anchor="start" size={11} ink="muted">
+        EC: 707 N (C)
+      </T>
+    </Sketch>
+  )
+}
