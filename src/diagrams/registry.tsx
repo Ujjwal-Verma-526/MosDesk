@@ -126,6 +126,46 @@ const defs: Record<string, Def> = {
     M: 6,
   }),
 
+  /* ---- Unit 3: slope and deflection ---- */
+  'elastic-curve': book('fig-6-1', 'The elastic curve', 'u3-deflection', 'Pytel Fig. 6.1', 'Deformation of a beam and of a differential element of its axis: deflection v, slope θ, radius ρ.'),
+  'moment-area-1': book('fig-6-4', 'First moment-area theorem', 'u3-moment-area', 'Pytel Fig. 6.4', 'Elastic curve of a beam segment and its M/EI diagram.'),
+  'moment-area-2': book('fig-6-5', 'Second moment-area theorem', 'u3-moment-area', 'Pytel Fig. 6.5', 'Tangential deviation t_B/A and the first moment of the M/EI area about B.'),
+  'beam-sp63': beam('Deflection of a SS beam with an off-centre load', 'u3-deflection', 'Simply supported beam, 3 m, with 300 N at 2 m and EI = 20.48 kN·m² (Pytel Sample Problems 6.3, 6.5, 6.9).', {
+    spec: { length: 3, EI: 20.48e3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'point', x: 2, P: 300 }] },
+    units: { F: 'N', L: 'm' },
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'D' }, { x: 2, name: 'B' }, { x: 3, name: 'C' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+  'beam-sp66': beam('Macaulay: overhanging beam', 'u3-deflection', 'Overhanging beam on supports at 0 and 6 m with 400 N/m on 1–4 m and 600 N at E (Pytel Sample Problem 6.6); deflection shown as EIδ.', {
+    spec: { length: 8, EI: 1, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 6 }], loads: [{ kind: 'udl', x1: 1, x2: 4, w: 400 }, { kind: 'point', x: 8, P: 600 }] },
+    units: { F: 'N', L: 'm' },
+    points: [{ x: 0, name: 'A' }, { x: 6, name: 'D' }, { x: 8, name: 'E' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1, unit: 'EIδ, N·m³' },
+  }),
+  'beam-q-mac': beam('Macaulay: two point loads', 'u3-deflection', 'Simply supported beam, 6 m, with 40 kN at 2 m and 20 kN at 4 m, EI = 20 000 kN·m².', {
+    spec: { length: 6, EI: 2e4, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 6 }], loads: [{ kind: 'point', x: 2, P: 40 }, { kind: 'point', x: 4, P: 20 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 6, name: 'B' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+  'beam-q-udl-defl': beam('SS beam with UDL: deflection', 'u3-deflection', 'Simply supported beam, 6 m, with 20 kN/m and EI = 20 000 kN·m².', {
+    spec: { length: 6, EI: 2e4, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 6 }], loads: [{ kind: 'udl', x1: 0, x2: 6, w: 20 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 6, name: 'B' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+  'beam-q-cant-defl': beam('Cantilever with tip load: deflection', 'u3-moment-area', 'Cantilever, 2 m, with 10 kN at the free end and EI = 20 000 kN·m².', {
+    spec: { length: 2, EI: 2e4, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'point', x: 2, P: 10 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 2, name: 'B' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+
   /* ---- Unit 1 ---- */
   'internal-deformations': book('fig-1-4', 'Deformations produced by P, V, T and M', 'u1-axial-stress', 'Pytel Fig. 1.4', 'Deformations produced by the components of the internal force and couple: elongation, shear, twisting and bending.'),
   'stress-components': book('fig-1-5', 'Normal and shear stress at a point', 'u1-axial-stress', 'Pytel Fig. 1.5', 'Normal and shear stress acting on a cross section at point O.'),

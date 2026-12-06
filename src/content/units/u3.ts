@@ -219,6 +219,168 @@ The web of an I-section carries almost all of the shear force, while the flanges
     ],
     diagrams: ['bending-element', 'section-moduli', 'sec-sp51-d', 'sec-sp51-b', 'sec-sp52-pos', 'sec-sp52-neg', 'sec-sp56', 'sec-i-q', 'sec-channel-q', 'beam-sp51', 'beam-sp52'],
   },
+  {
+    id: 'u3-deflection',
+    unitId: 'u3',
+    title: 'Slope and deflection: double integration and Macaulay’s method',
+    summary:
+      'The differential equation of the elastic curve EI y″ = M, double integration with boundary and continuity conditions, Macaulay’s bracket functions for beams with several loads, and the standard deflection results for cantilevers and simply supported beams.',
+    syllabusPhrases: ['Relationship between moment, slope and deflection', 'Macaulay’s method'],
+    coverage: 'full',
+    highlighted: true,
+    refs: [
+      { chapter: 6, section: '§6.2', pages: '196–209' },
+      { chapter: 6, section: '§6.3', pages: '209–218' },
+      { book: 'khurmi', chapter: 18, section: '§18.10 Macaulay', pages: '391–417' },
+    ],
+    sections: [
+      {
+        id: 'elastic-curve',
+        title: 'The differential equation of the elastic curve (§6.2a)',
+        body: md`Let $v(x)$ (or $y$) be the deflection of the beam axis, positive **upward**, and $\theta=dv/dx$ the slope. For small slopes the curvature is $1/\rho=d^2v/dx^2$, and the moment–curvature relation from bending, $1/\rho=M/EI$, gives
+
+$$EI\,\frac{d^2v}{dx^2}=M\qquad\text{(sagging }M\text{ positive)}$$
+
+![(a) The deflected beam axis, the elastic curve, with deflection v; (b) a slice dx of the axis with slope θ and radius of curvature ρ (Pytel Fig. 6.1).](diagram:elastic-curve)
+
+$EI$ is the **flexural rigidity**. Differentiating further: $EI\,v'''=V$ and $EI\,v''''=-w$. So the chain is
+
+| Quantity | Relation |
+|---|---|
+| deflection | $v$ |
+| slope | $\theta=v'$ |
+| bending moment | $M=EIv''$ |
+| shear force | $V=EIv'''$ |
+| load | $w=-EIv''''$ |`,
+      },
+      {
+        id: 'double-integration',
+        title: 'Double integration (§6.2b)',
+        body: md`Integrate $EIv''=M(x)$ twice:
+$$EIv'=\int M\,dx+C_1,\qquad EIv=\iint M\,dx\,dx+C_1x+C_2$$
+
+The constants come from the supports (**boundary conditions**):
+
+- pin or roller: $v=0$;
+- built-in end: $v=0$ and $v'=0$;
+- an axis of symmetry: $v'=0$ there.
+
+If $M$ has a different expression in each segment, every segment brings two constants, and they are tied together by **continuity**: $v$ and $v'$ are the same on both sides of each junction (no gap, no kink).
+
+The maximum deflection is where $v'=0$ (in the longer segment, for a single off-centre load).
+
+![Simply supported beam, 3 m, with 300 N at 2 m (EI = 20.48 kN·m²): BMD and the elastic curve, maximum deflection 7.09 mm at x = 1.633 m (computed, Pytel Sample Problem 6.3).](diagram:beam-sp63)`,
+      },
+      {
+        id: 'macaulay',
+        title: 'Macaulay’s method: bracket functions (§6.3)',
+        body: md`With several loads, writing one $M$ per segment produces many constants. **Macaulay’s bracket**
+$$\langle x-a\rangle^n=\begin{cases}0 & x<a\\ (x-a)^n & x\ge a\end{cases},\qquad \int\langle x-a\rangle^n dx=\frac{\langle x-a\rangle^{n+1}}{n+1}$$
+lets one expression hold over the whole beam. Write $M$ for the **right-most** segment from the FBD of the part to the left of the cut, and put brackets on every term that starts at some $x=a>0$. Integrate the brackets as they are (do not expand them). Then only two constants appear, fixed by the two supports, and continuity is automatic.
+
+> [!EXAM] Writing M with brackets
+> - Point load $P$ at $a$: $-P\langle x-a\rangle$.
+> - Clockwise couple $C$ at $a$: $+C\langle x-a\rangle^0$.
+> - UDL $w$ starting at $a$: $-\dfrac{w}{2}\langle x-a\rangle^2$. A UDL that **stops** at $b$ must be run to the end of the beam and cancelled with an equal upward load $+\dfrac{w}{2}\langle x-b\rangle^2$.
+
+![Overhanging beam (supports at 0 and 6 m) with 400 N/m on 1–4 m and 600 N at the free end E: BMD and EI·deflection; EIδ = 1942 N·m³ down at midspan and 1817 N·m³ down at E (computed, Pytel Sample Problem 6.6).](diagram:beam-sp66)`,
+      },
+      {
+        id: 'standard-cases',
+        title: 'Standard results to remember',
+        body: md`| Beam and load | Max slope | Max deflection |
+|---|---|---|
+| Cantilever, tip load $P$ | $\dfrac{PL^2}{2EI}$ at the tip | $\dfrac{PL^3}{3EI}$ at the tip |
+| Cantilever, UDL $w$ | $\dfrac{wL^3}{6EI}$ | $\dfrac{wL^4}{8EI}$ |
+| Simply supported, central load $P$ | $\dfrac{PL^2}{16EI}$ at the supports | $\dfrac{PL^3}{48EI}$ at midspan |
+| Simply supported, UDL $w$ | $\dfrac{wL^3}{24EI}$ | $\dfrac{5wL^4}{384EI}$ |
+
+These come straight from double integration; by **superposition** the deflections from several loads add (Pytel §6.5).
+
+![Simply supported beam, 6 m, 20 kN/m, EI = 20 000 kN·m²: midspan deflection 5wL⁴/384EI = 16.9 mm (computed).](diagram:beam-q-udl-defl)`,
+      },
+    ],
+    keyPoints: [
+      'EI y″ = M; slope y′, M = EI y″, V = EI y‴, w = −EI y⁗.',
+      'Boundary conditions: y = 0 at a pin or roller; y = 0 and y′ = 0 at a built-in end; y′ = 0 at an axis of symmetry.',
+      'Several segments: continuity of y and y′ at each junction. Macaulay brackets make one equation and two constants.',
+      'A UDL that stops before the end: extend it and cancel with an equal upward UDL.',
+      'Cantilever: PL³/3EI (tip load), wL⁴/8EI (UDL). SS beam: PL³/48EI (central load), 5wL⁴/384EI (UDL).',
+      'Maximum deflection is where the slope is zero.',
+    ],
+    misconceptions: [
+      'Macaulay brackets must be integrated as ⟨x − a⟩ⁿ⁺¹/(n + 1); expanding them first breaks the method.',
+      'The maximum deflection of a simply supported beam with an off-centre load is not under the load: it is where y′ = 0, in the longer segment.',
+    ],
+    flashcards: [
+      { id: 'fc-u3-df1', front: 'Differential equation of the elastic curve?', back: 'EI d²y/dx² = M (sagging M positive, y upward).' },
+      { id: 'fc-u3-df2', front: 'Boundary conditions at a fixed end and at a simple support?', back: 'Fixed: y = 0 and dy/dx = 0. Simple support: y = 0.' },
+      { id: 'fc-u3-df3', front: 'Deflection of a cantilever with a tip load, and with a UDL?', back: 'PL³/3EI and wL⁴/8EI, both at the free end.' },
+      { id: 'fc-u3-df4', front: 'Midspan deflection of a SS beam: central load, UDL?', back: 'PL³/48EI and 5wL⁴/384EI.' },
+      { id: 'fc-u3-df5', front: 'Why use Macaulay brackets?', back: 'One moment equation for the whole beam, so only two constants of integration; continuity at load points is automatic.' },
+    ],
+    diagrams: ['elastic-curve', 'beam-sp63', 'beam-sp66', 'beam-q-mac', 'beam-q-udl-defl', 'beam-q-cant-defl'],
+  },
+  {
+    id: 'u3-moment-area',
+    unitId: 'u3',
+    title: 'Moment-area method',
+    summary:
+      'The two moment-area theorems (change of slope = area of the M/EI diagram; tangential deviation = first moment of that area), and how to use them for slopes and deflections of cantilevers and simply supported beams.',
+    syllabusPhrases: ['Moment area method'],
+    coverage: 'full',
+    highlighted: true,
+    refs: [{ chapter: 6, section: '§6.4', pages: '219–234' }],
+    sections: [
+      {
+        id: 'theorems',
+        title: 'The moment-area theorems (§6.4a)',
+        body: md`From $d\theta=\dfrac{M}{EI}\,dx$, integrated between two points $A$ and $B$ of the elastic curve:
+
+> [!DEF] First moment-area theorem
+> The change in slope between $A$ and $B$ equals the area of the $M/EI$ diagram between them:
+> $$\theta_{B/A}=\theta_B-\theta_A=\int_A^B\frac{M}{EI}\,dx$$
+
+![Elastic curve of a segment AB and its M/EI diagram: the change of slope is the area under M/EI (Pytel Fig. 6.4).](diagram:moment-area-1)
+
+Each slice also adds $x'\,d\theta$ to the vertical distance between $B$ and the tangent drawn at $A$, where $x'$ is measured from $B$:
+
+> [!DEF] Second moment-area theorem
+> The **tangential deviation** of $B$ from the tangent at $A$ equals the first moment, about $B$, of the $M/EI$ area between $A$ and $B$:
+> $$t_{B/A}=\int_A^B\frac{M}{EI}\,x'\,dx=(\text{area})_{A}^{B}\cdot\bar x_{/B}$$
+> $t_{B/A}$ is positive when $B$ lies above the tangent at $A$.
+
+![Tangential deviation t_B/A of B from the tangent at A, and the centroid distance x̄/B of the M/EI area (Pytel Fig. 6.5).](diagram:moment-area-2)`,
+      },
+      {
+        id: 'application',
+        title: 'Using the method (§6.4c)',
+        body: md`- **Cantilever**: the tangent at the fixed end is horizontal, so the slope at any point is the $M/EI$ area from the wall to it, and the deflection is the tangential deviation from the wall: $\delta_B=t_{B/A}$.
+- **Simply supported beam**: draw the tangent at support $A$. Then $\theta_A=t_{C/A}/L$ (with $C$ the other support), and the deflection at $D$ is $\delta_D=\theta_A\,x_D-t_{D/A}$.
+- Drawing the BMD **by parts** (one simple triangle or parabola per load, measured from one point) makes the areas and centroids easy: a triangle has area $bh/2$ with its centroid $b/3$ from the larger end; a parabolic spandrel ($M=kx^2$, as from a UDL) has area $bh/3$ with its centroid $b/4$ from the larger end.
+
+> [!EXAM] Check with the formula
+> For a cantilever with a tip load the $M/EI$ diagram is a triangle of height $PL/EI$: area $PL^2/2EI$ (the tip slope) and moment about the tip $\frac{PL^2}{2EI}\cdot\frac{2L}{3}=\frac{PL^3}{3EI}$ (the tip deflection).`,
+      },
+    ],
+    keyPoints: [
+      'θ_B − θ_A = area of the M/EI diagram between A and B.',
+      't_B/A = first moment of that area about B; it is the deviation of B from the tangent at A.',
+      'Cantilever: the tangent at the wall is the reference; deflection = t of the point from the wall.',
+      'SS beam: θ_A = t_C/A / L; δ_D = θ_A·x_D − t_D/A.',
+      'Draw the BMD by parts so each piece is a triangle or a parabolic spandrel with a known area and centroid.',
+    ],
+    misconceptions: [
+      't_B/A ≠ t_A/B: the first moment is taken about the point whose deviation is wanted.',
+      'In a simply supported beam the tangential deviation is not the deflection; the tangent at the support is itself inclined.',
+    ],
+    flashcards: [
+      { id: 'fc-u3-ma1', front: 'First moment-area theorem?', back: 'θ_B − θ_A = ∫ M/EI dx: the area of the M/EI diagram between A and B.' },
+      { id: 'fc-u3-ma2', front: 'Second moment-area theorem?', back: 't_B/A = ∫ (M/EI) x′ dx: the first moment, about B, of the M/EI area between A and B.' },
+      { id: 'fc-u3-ma3', front: 'Area and centroid of a spandrel y = kx² (vertex at x = 0, length b, height h)?', back: 'Area bh/3; centroid 3b/4 from the vertex (b/4 from the high end).' },
+    ],
+    diagrams: ['moment-area-1', 'moment-area-2', 'beam-sp63', 'beam-q-cant-defl'],
+  },
 ]
 
 export const examples: WorkedExample[] = [
@@ -417,6 +579,116 @@ $I=\left[\dfrac{0.8(8)^3}{12}+6.4(1.886)^2\right]+\left[\dfrac{6(0.8)^3}{12}+4.8
     concept: 'Shear stress is largest at the neutral axis and zero at the top and bottom faces.',
     checkNote: 'Matches Pytel (833 kPa, 938 kPa); the section solver gives 0.8333 and 0.9375 MPa.',
   },
+  {
+    id: 'ex-u3-sp63',
+    topicId: 'u3-deflection',
+    title: 'Double integration: off-centre point load (with a book erratum)',
+    source: { kind: 'textbook', ref: 'Sample Problem 6.3', page: 202 },
+    difficulty: 2,
+    statement: md`A simply supported wood beam $ABC$, 3 m long, carries 300 N at $B$, 2 m from $A$. The section is 40 mm wide and 80 mm deep and $E=12$ GPa. Find the maximum deflection and the maximum slope.
+
+![The beam, its BMD and elastic curve: R_A = 100 N, R_C = 200 N; maximum deflection 7.09 mm at x = 1.633 m (computed).](diagram:beam-sp63)`,
+    given: ['L = 3 m, P = 300 N at x = 2 m', 'b = 40 mm, h = 80 mm, E = 12 GPa'],
+    find: ['δ_max', 'θ_max'],
+    approach: md`Two segments, so four constants: two boundary conditions ($v=0$ at $A$ and $C$) and two continuity conditions at $B$.`,
+    steps: [
+      { label: 'Flexural rigidity', work: md`$I=\dfrac{40(80)^3}{12}=1.7067\times10^6$ mm⁴, $EI=12\times10^9(1.7067\times10^{-6})=20.48\times10^3$ N·m².` },
+      {
+        label: 'Moments and integration',
+        work: md`$R_A=100$ N, $R_C=200$ N.
+AB: $EIv''=100x$, $EIv'=50x^2+C_1$, $EIv=\tfrac{50}{3}x^3+C_1x+C_2$.
+BC: $EIv''=100x-300(x-2)$, $EIv'=50x^2-150(x-2)^2+C_3$, $EIv=\tfrac{50}{3}x^3-50(x-2)^3+C_3x+C_4$.`,
+      },
+      {
+        label: 'Constants',
+        work: md`$v(0)=0\Rightarrow C_2=0$. Continuity of $v'$ and $v$ at $x=2$ gives $C_1=C_3$ and $C_2=C_4=0$. $v(3)=0$: $\tfrac{50}{3}(27)-50(1)+3C_3=0\Rightarrow C_1=C_3=-\tfrac{400}{3}$ N·m².`,
+      },
+      {
+        label: 'Maximum deflection',
+        work: md`In AB, $v'=0$: $50x^2=400/3\Rightarrow x=1.633$ m.
+$EIv=\tfrac{50}{3}(1.633)^3-\tfrac{400}{3}(1.633)=-145.2$ N·m³, so $\delta_{max}=145.2/20\,480=7.09\times10^{-3}$ m $=7.09$ mm (down).`,
+      },
+      {
+        label: 'Maximum slope (at C)',
+        work: md`$EIv'(3)=50(9)-150(1)-\tfrac{400}{3}=166.7$ N·m², so $\theta_C=166.7/20\,480=8.14\times10^{-3}$ rad $=0.466°$ (counterclockwise). At $A$: $\theta_A=-133.3/20\,480=-6.51\times10^{-3}$ rad, smaller.
+
+> [!ERRATA] Pytel p. 204
+> The book’s segment-BC equations print the constant as $6.150\times10^{-3}$ instead of $6.510\times10^{-3}$ ($=\tfrac{400/3}{20.48\times10^3}$), and so give $\theta_{max}=8.50\times10^{-3}$ rad ($0.487°$). With the correct constant, $\theta_C=8.14\times10^{-3}$ rad ($0.466°$). The same misprint appears in Sample Problem 6.5.`,
+      },
+    ],
+    answer: md`$\delta_{max}=7.09$ mm at $x=1.633$ m; $\theta_{max}=8.14\times10^{-3}$ rad at $C$ (Pytel prints $8.50\times10^{-3}$, a misprint).`,
+    concept: 'Each segment adds two constants; continuity at the load point closes the system. The maximum deflection is where the slope vanishes.',
+    checkNote: 'δ_max = 7.09 mm matches Pytel. θ_C recomputed by hand and by the beam solver (8.138 × 10⁻³ rad); the book’s 8.50 × 10⁻³ comes from a 6.150/6.510 transposition.',
+  },
+  {
+    id: 'ex-u3-sp66',
+    topicId: 'u3-deflection',
+    title: 'Macaulay’s method on an overhanging beam',
+    source: { kind: 'textbook', ref: 'Sample Problem 6.6', page: 214 },
+    difficulty: 3,
+    statement: md`An overhanging beam rests on supports at $A$ ($x=0$) and $D$ ($x=6$ m) and ends at $E$ ($x=8$ m). It carries 400 N/m from $x=1$ m to $x=4$ m and 600 N at $E$. Find the equation of the elastic curve and $EI\delta$ at midspan ($x=3$ m) and at $E$.
+
+![The overhanging beam with its BMD and EI·deflection (computed, Pytel Sample Problem 6.6).](diagram:beam-sp66)`,
+    given: ['Supports at x = 0 and 6 m; 400 N/m on 1–4 m; 600 N at x = 8 m'],
+    find: ['EI v(x)', 'EIδ at x = 3 m and x = 8 m'],
+    approach: md`One bracket equation for $M$; the UDL is run to the end and cancelled from $x=4$ m by an equal upward load.`,
+    steps: [
+      { label: 'Reactions', work: md`$\Sigma M_A$: $6R_D=1200(2.5)+600(8)=7800\Rightarrow R_D=1300$ N; $R_A=1800-1300=500$ N.` },
+      {
+        label: 'Global moment equation',
+        work: md`$M=500x-\dfrac{400}{2}\langle x-1\rangle^2+\dfrac{400}{2}\langle x-4\rangle^2+1300\langle x-6\rangle$ N·m.`,
+      },
+      {
+        label: 'Integrate twice',
+        work: md`$EIv'=250x^2-\tfrac{200}{3}\langle x-1\rangle^3+\tfrac{200}{3}\langle x-4\rangle^3+650\langle x-6\rangle^2+C_1$
+$EIv=\tfrac{250}{3}x^3-\tfrac{50}{3}\langle x-1\rangle^4+\tfrac{50}{3}\langle x-4\rangle^4+\tfrac{650}{3}\langle x-6\rangle^3+C_1x+C_2$`,
+      },
+      {
+        label: 'Boundary conditions',
+        work: md`$v(0)=0\Rightarrow C_2=0$. $v(6)=0$: $\tfrac{250}{3}(216)-\tfrac{50}{3}(625)+\tfrac{50}{3}(16)+6C_1=0\Rightarrow C_1=-\tfrac{3925}{3}$ N·m².`,
+      },
+      {
+        label: 'Deflections',
+        work: md`$x=3$: $EIv=\tfrac{250}{3}(27)-\tfrac{50}{3}(16)-\tfrac{3925}{3}(3)=-1942$ N·m³ (down).
+$x=8$: $EIv=\tfrac{250}{3}(512)-\tfrac{50}{3}(2401)+\tfrac{50}{3}(256)+\tfrac{650}{3}(8)-\tfrac{3925}{3}(8)=-1817$ N·m³ (down).
+
+![EI·deflection along the beam: −1942 N·m³ at midspan, −1817 N·m³ at E (computed).](diagram:beam-sp66)`,
+      },
+    ],
+    answer: md`$EIv=\tfrac{250}{3}x^3-\tfrac{50}{3}\langle x-1\rangle^4+\tfrac{50}{3}\langle x-4\rangle^4+\tfrac{650}{3}\langle x-6\rangle^3-\tfrac{3925}{3}x$ N·m³. $EI\delta_{mid}=1942$ N·m³ down; $EI\delta_E=1817$ N·m³ down.`,
+    concept: 'With brackets the whole beam needs one equation and two constants; a UDL that stops early is extended and cancelled.',
+    checkNote: 'Matches Pytel (−1942, −1817 N·m³); the beam solver with EI = 1 gives −1941.6 and −1816.7.',
+  },
+  {
+    id: 'ex-u3-sp69',
+    topicId: 'u3-moment-area',
+    title: 'Moment-area method on a simply supported beam',
+    source: { kind: 'textbook', ref: 'Sample Problem 6.9', page: 229 },
+    difficulty: 2,
+    statement: md`The beam of Sample Problem 6.3 (span 3 m, 300 N at 2 m from $A$, $EI=20.48$ kN·m²): using the moment-area method find (1) the slope at $A$ and (2) the deflection at $D$, 1 m from $A$.
+
+![The beam, its BMD and elastic curve (computed).](diagram:beam-sp63)`,
+    given: ['L = 3 m, 300 N at x = 2 m, EI = 20.48 × 10³ N·m²', 'D at x = 1 m'],
+    find: ['θ_A', 'δ_D'],
+    approach: md`Draw the tangent at $A$. $\theta_A=t_{C/A}/L$, then $\delta_D=\theta_A(AD)-t_{D/A}$. Draw the BMD by parts about $C$: $+100x$ from $R_A$ (a triangle up to $300$ N·m at $C$) and $-300(x-2)$ from the load (a triangle of $-300$ N·m at $C$ over the last 1 m).`,
+    steps: [
+      {
+        label: 't_C/A',
+        work: md`$EI\,t_{C/A}=\tfrac12(3)(300)(1.0)-\tfrac12(1)(300)\left(\tfrac13\right)=450-50=400$ N·m³, so $t_{C/A}=400/20\,480=0.01953$ m.`,
+      },
+      { label: 'θ_A', work: md`$\theta_A=\dfrac{t_{C/A}}{L}=\dfrac{0.01953}{3}=6.51\times10^{-3}$ rad $=0.373°$ (clockwise).` },
+      {
+        label: 't_D/A and δ_D',
+        work: md`Between $A$ and $D$ only the $100x$ triangle acts: $EI\,t_{D/A}=\tfrac12(1)(100)\left(\tfrac13\right)=16.67$ N·m³, $t_{D/A}=0.814\times10^{-3}$ m.
+$\delta_D=\theta_A(1.0)-t_{D/A}=(6.510-0.814)\times10^{-3}=5.70\times10^{-3}$ m $=5.70$ mm (down).
+
+![The elastic curve: the tangent at A, and the deflection at D = 1 m (computed).](diagram:beam-sp63)`,
+      },
+    ],
+    answer: md`$\theta_A=6.51\times10^{-3}$ rad ($0.373°$, clockwise); $\delta_D=5.70$ mm downward.`,
+    concept: 'In a simply supported beam the tangent at a support is inclined; find its slope from the deviation of the other support, then subtract the deviation of the point.',
+    checkNote: 'Matches Pytel (6.510 × 10⁻³ rad, 5.70 mm) and the double-integration result of Sample Problem 6.3.',
+  },
 ]
 
 export const questions: Question[] = [
@@ -614,6 +886,124 @@ The thin web is still enough because shear stress is carried mainly by the web, 
 
 ![I-section: the flanges sit where the bending stress is highest, and the web carries the shear (computed).](diagram:sec-i-q)`,
   },
+  {
+    id: 'q-u3-df-mcq1',
+    topicId: 'u3-deflection',
+    type: 'mcq',
+    difficulty: 1,
+    prompt: 'The maximum deflection of a simply supported beam of span L carrying a UDL w over the whole span is',
+    options: ['wL⁴/8EI', '5wL⁴/384EI', 'wL⁴/48EI', 'wL³/24EI'],
+    answer: 1,
+    solution: md`Double integration with $v(0)=v(L)=0$ gives $\delta_{mid}=5wL^4/384EI$. ($wL^4/8EI$ is the cantilever; $wL^3/24EI$ is the end slope.)`,
+    source: { kind: 'textbook', ref: '§6.5, Table 6.3', page: 237 },
+  },
+  {
+    id: 'q-u3-df-mcq2',
+    topicId: 'u3-deflection',
+    type: 'mcq',
+    difficulty: 1,
+    prompt: 'At a built-in (fixed) end of a beam the boundary conditions are',
+    options: ['y = 0 only', 'dy/dx = 0 only', 'y = 0 and dy/dx = 0', 'M = 0 and V = 0'],
+    answer: 2,
+    solution: md`A built-in support prevents both displacement and rotation. ($M=0$ and $V=0$ hold at a **free** end.)`,
+    source: { kind: 'textbook', ref: '§6.2b', page: 198 },
+  },
+  {
+    id: 'q-u3-ma-mcq1',
+    topicId: 'u3-moment-area',
+    type: 'mcq',
+    difficulty: 2,
+    prompt: 'According to the first moment-area theorem, the change of slope between two points of the elastic curve equals',
+    options: ['the area of the BMD between them', 'the area of the M/EI diagram between them', 'the first moment of the M/EI area', 'the area of the SFD between them'],
+    answer: 1,
+    solution: md`$d\theta=\frac{M}{EI}dx$, so $\theta_B-\theta_A=\int_A^B\frac{M}{EI}dx$. The first moment of that area is the second theorem (tangential deviation).`,
+    source: { kind: 'textbook', ref: '§6.4a', page: 220 },
+  },
+  {
+    id: 'q-u3-df-deriv',
+    topicId: 'u3-deflection',
+    type: 'derivation',
+    difficulty: 2,
+    prompt: 'A cantilever of length L carries a UDL w over its whole length. Derive the slope and deflection at the free end by double integration.',
+    source: { kind: 'generated' },
+    solution: md`Fixed end at $x=0$, free end at $x=L$. From the FBD of the part to the right of a section: $M=-\dfrac{w(L-x)^2}{2}$.
+
+$$EIv''=-\frac{w(L-x)^2}{2}\ \Rightarrow\ EIv'=\frac{w(L-x)^3}{6}+C_1\ \Rightarrow\ EIv=-\frac{w(L-x)^4}{24}+C_1x+C_2$$
+
+At the wall, $v'(0)=0$: $C_1=-\dfrac{wL^3}{6}$. And $v(0)=0$: $C_2=\dfrac{wL^4}{24}$.
+
+At $x=L$:
+$$EIv'(L)=-\frac{wL^3}{6},\qquad EIv(L)=-\frac{wL^4}{6}+\frac{wL^4}{24}=-\frac{wL^4}{8}$$
+So $\theta_{tip}=\dfrac{wL^3}{6EI}$ (clockwise) and $\delta_{tip}=\dfrac{wL^4}{8EI}$ (down).
+
+![Cantilever with a UDL: hogging BMD, largest at the wall, and the elastic curve with its largest deflection at the free end (computed for w = 3 kN/m, L = 2 m with a 5 kN tip load).](diagram:beam-q-cant)`,
+  },
+  {
+    id: 'q-u3-df-mac',
+    topicId: 'u3-deflection',
+    type: 'numerical',
+    difficulty: 3,
+    prompt: md`A simply supported beam of span 6 m carries 40 kN at 2 m and 20 kN at 4 m from the left support $A$. $EI=20\,000$ kN·m². Using Macaulay’s method find the deflection under each load and the maximum deflection.`,
+    source: { kind: 'generated' },
+    solution: md`$R_A=\dfrac{40(4)+20(2)}{6}=33.33$ kN, $R_B=26.67$ kN.
+
+$$EIy''=33.33x-40\langle x-2\rangle-20\langle x-4\rangle$$
+$$EIy=\frac{33.33x^3}{6}-\frac{40\langle x-2\rangle^3}{6}-\frac{20\langle x-4\rangle^3}{6}+C_1x+C_2$$
+
+$y(0)=0\Rightarrow C_2=0$. $y(6)=0$: $1200-426.7-26.7+6C_1=0\Rightarrow C_1=-124.4$ kN·m².
+
+- $x=2$: $EIy=44.44-248.9=-204.4\Rightarrow y=-10.22$ mm.
+- $x=4$: $EIy=355.6-53.3-497.8=-195.6\Rightarrow y=-9.78$ mm.
+- Maximum, where $y'=0$ between the loads: $16.67x^2-20(x-2)^2-124.4=0\Rightarrow x=2.908$ m, $EIy=-230.3$, so $y_{max}=11.51$ mm.
+
+![The beam with its BMD and elastic curve: 10.22 mm under the 40 kN load, 9.78 mm under the 20 kN load, 11.51 mm maximum at x = 2.91 m (computed).](diagram:beam-q-mac)`,
+  },
+  {
+    id: 'q-u3-df-udl',
+    topicId: 'u3-deflection',
+    type: 'numerical',
+    difficulty: 1,
+    prompt: md`A simply supported beam of span 6 m carries 20 kN/m over its whole span. $E=200$ GPa and $I=100\times10^6$ mm⁴. Find the maximum deflection and the slope at the supports.`,
+    source: { kind: 'generated' },
+    solution: md`$EI=200\times10^6\ \text{kN/m}^2\times100\times10^{-6}\ \text{m}^4=20\,000$ kN·m².
+
+$$\delta_{max}=\frac{5wL^4}{384EI}=\frac{5(20)(6)^4}{384(20\,000)}=0.01688\ \text{m}=16.9\ \text{mm}$$
+$$\theta_A=\frac{wL^3}{24EI}=\frac{20(216)}{24(20\,000)}=9.0\times10^{-3}\ \text{rad}$$
+
+![SS beam with UDL: parabolic BMD and the elastic curve, 16.9 mm at midspan (computed).](diagram:beam-q-udl-defl)`,
+  },
+  {
+    id: 'q-u3-ma-cant',
+    topicId: 'u3-moment-area',
+    type: 'numerical',
+    difficulty: 1,
+    prompt: md`A cantilever 2 m long carries 10 kN at its free end; $EI=20\,000$ kN·m². Find the slope and deflection at the free end by the moment-area method.`,
+    source: { kind: 'generated' },
+    solution: md`The tangent at the wall is horizontal, so the tip slope and deflection are the area and the tangential deviation of the tip.
+
+The $M/EI$ diagram is a triangle, zero at the tip and $PL/EI=20/20\,000=1.0\times10^{-3}$ m⁻¹ at the wall.
+
+- $\theta_B=\text{area}=\tfrac12(2)(1.0\times10^{-3})=1.0\times10^{-3}$ rad.
+- $\delta_B=t_{B/A}=\text{area}\times\bar x_{/B}=1.0\times10^{-3}\times\tfrac23(2)=1.33\times10^{-3}$ m $=1.33$ mm.
+
+Check: $PL^2/2EI=10(4)/40\,000=1.0\times10^{-3}$ and $PL^3/3EI=80/60\,000=1.33\times10^{-3}$ ✓.
+
+![Cantilever with a tip load: triangular BMD and the elastic curve, 1.33 mm at the tip (computed).](diagram:beam-q-cant-defl)`,
+  },
+  {
+    id: 'q-u3-ma-conc',
+    topicId: 'u3-moment-area',
+    type: 'conceptual',
+    difficulty: 2,
+    prompt: 'State the two moment-area theorems. When is the moment-area method quicker than double integration?',
+    source: { kind: 'textbook', ref: '§6.1, §6.4', page: 196 },
+    solution: md`1. The change in slope between $A$ and $B$ equals the area of the $M/EI$ diagram between them.
+2. The deviation of $B$ from the tangent at $A$ equals the first moment, about $B$, of that area.
+
+It is quicker when the slope or deflection is wanted **at one particular point** and the BMD (drawn by parts) is made of simple triangles and parabolas. Double integration is better when the whole elastic curve, or the location of the maximum deflection, is wanted.
+
+![Elastic curve and M/EI diagram with the tangential deviation t_B/A (Pytel Fig. 6.5).](diagram:moment-area-2)`,
+  },
 ]
 
 export const formulas: Formula[] = [
@@ -718,5 +1108,60 @@ export const formulas: Formula[] = [
     meaning: 'Zero at the top and bottom faces, largest at the neutral axis for common sections.',
     important: true,
     ref: { chapter: 5, section: 'Eqs. 5.8–5.9', pages: '167–169' },
+  },
+  {
+    id: 'f-u3-elastic-curve',
+    topicId: 'u3-deflection',
+    name: 'Differential equation of the elastic curve',
+    latex: 'EI\\,\\dfrac{d^2y}{dx^2}=M,\\qquad EI\\,y\'=\\int M\\,dx+C_1,\\qquad EI\\,y=\\iint M\\,dx\\,dx+C_1x+C_2',
+    vars: [
+      { sym: 'y', meaning: 'deflection, upward positive', unit: 'm' },
+      { sym: 'EI', meaning: 'flexural rigidity', unit: 'N·m²' },
+      { sym: 'M', meaning: 'bending moment, sagging positive', unit: 'N·m' },
+    ],
+    conditions: 'Small slopes, linear-elastic material.',
+    meaning: 'Integrate the moment twice; the constants come from the supports.',
+    important: true,
+    ref: { chapter: 6, section: 'Eqs. 6.3–6.5', pages: '197–198' },
+  },
+  {
+    id: 'f-u3-macaulay',
+    topicId: 'u3-deflection',
+    name: 'Macaulay bracket function',
+    latex: '\\langle x-a\\rangle^n=\\begin{cases}0 & x<a\\\\(x-a)^n & x\\ge a\\end{cases},\\qquad \\int\\langle x-a\\rangle^n dx=\\dfrac{\\langle x-a\\rangle^{n+1}}{n+1}',
+    vars: [{ sym: 'a', meaning: 'position where the load starts', unit: 'm' }],
+    conditions: 'Integrate the bracket as a whole; do not expand it.',
+    meaning: 'One moment equation for the whole beam.',
+    important: true,
+    related: ['f-u3-elastic-curve'],
+    ref: { chapter: 6, section: 'Eqs. 6.6–6.7', pages: '211' },
+  },
+  {
+    id: 'f-u3-standard-defl',
+    topicId: 'u3-deflection',
+    name: 'Standard maximum deflections',
+    latex: '\\dfrac{PL^3}{3EI},\\ \\dfrac{wL^4}{8EI}\\ \\text{(cantilever)};\\qquad \\dfrac{PL^3}{48EI},\\ \\dfrac{5wL^4}{384EI}\\ \\text{(simply supported)}',
+    vars: [
+      { sym: 'P', meaning: 'tip load (cantilever) or central load (SS)', unit: 'N' },
+      { sym: 'w', meaning: 'UDL over the whole length', unit: 'N/m' },
+    ],
+    conditions: 'Prismatic beam; maxima at the free end or at midspan.',
+    meaning: 'Slopes: PL²/2EI, wL³/6EI (cantilever tip); PL²/16EI, wL³/24EI (SS supports).',
+    important: true,
+    ref: { chapter: 6, section: '§6.5, Tables 6.2–6.3', pages: '235–237' },
+  },
+  {
+    id: 'f-u3-moment-area',
+    topicId: 'u3-moment-area',
+    name: 'Moment-area theorems',
+    latex: '\\theta_B-\\theta_A=\\int_A^B\\dfrac{M}{EI}\\,dx,\\qquad t_{B/A}=\\int_A^B\\dfrac{M}{EI}\\,x\'\\,dx',
+    vars: [
+      { sym: "x'", meaning: 'distance measured from B', unit: 'm' },
+      { sym: 't_{B/A}', meaning: 'deviation of B from the tangent at A', unit: 'm' },
+    ],
+    conditions: 'Small slopes; t_B/A positive when B is above the tangent at A.',
+    meaning: 'Slope change = area of M/EI; tangential deviation = first moment of that area about B.',
+    important: true,
+    ref: { chapter: 6, section: '§6.4a', pages: '220–221' },
   },
 ]
