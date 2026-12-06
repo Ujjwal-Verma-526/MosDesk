@@ -96,7 +96,7 @@ export function CoverageBadge({ coverage }: { coverage: Coverage }) {
   const map = {
     full: { text: 'Fully in the books', cls: 'text-ok border-ok/40' },
     partial: { text: 'Partly in the books', cls: 'text-warn border-warn/50' },
-    missing: { text: 'Not in the books · supplementary', cls: 'text-heat border-heat/50 border-dashed' },
+    missing: { text: 'Not in Pytel · supplementary', cls: 'text-heat border-heat/50 border-dashed' },
   }[coverage]
   return <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${map.cls}`}>{map.text}</span>
 }

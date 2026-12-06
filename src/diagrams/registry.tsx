@@ -7,6 +7,9 @@ import { ShaftDiagram, ShaftSectionStress, type ShaftDiagramProps } from './Shaf
 import { RectTorsion } from './sketches'
 import { FailureEnvelope, MohrDiagram, StressElements, type MohrProps } from './MohrDiagram'
 import { ColumnCurve, ColumnModes } from './ColumnDiagram'
+import { RadialStress } from './CylinderDiagram'
+import { Plot } from './Plot'
+import { hollowDisc, lame, shrinkFit, solidDisc, uniformStrengthThickness } from '../lib/cylinder'
 import { HelicalSpring, LeafSpring, SpiralSpring, SpringSystems } from './springs'
 import type { EndCondition } from '../lib/column'
 import { principal, transform, type PlaneStress } from '../lib/mohr'
@@ -77,6 +80,35 @@ function modes(title: string, topicId: string, caption: string, ends: EndConditi
 function sketch(title: string, topicId: string, caption: string, Render: (p: { label: string }) => React.ReactElement): Def {
   return { title, topicId, kind: 'qualitative', caption, Render: () => <Render label={caption} /> }
 }
+
+/** Hoop and radial stress through a thick wall with internal pressure p. */
+function thickWall(title: string, topicId: string, caption: string, ri: number, ro: number, p: number): Def {
+  const L = lame(ri, ro, p)
+  return {
+    title,
+    topicId,
+    kind: 'computed',
+    caption,
+    Render: () => (
+      <RadialStress
+        rIn={ri}
+        rOut={ro}
+        pIn={`${p} MPa`}
+        curves={[
+          { name: 'hoop σ = b/x² + a', f: L.hoop },
+          { name: 'radial σr = −p = a − b/x²', f: (x) => -L.pressure(x) },
+        ]}
+        label={caption}
+      />
+    ),
+  }
+}
+
+const OMEGA = (10000 * 2 * Math.PI) / 60
+const SOLID = solidDisc({ rho: 7700, omega: OMEGA, nu: 0.3, R: 0.125 })
+const HOLE = hollowDisc({ rho: 7700, omega: OMEGA, nu: 0.3, R1: 0.025, R2: 0.125 })
+const K243 = { inner: lame(60, 80, 0, 8), outer: lame(80, 100, 8, 0), work: lame(60, 100, 60) }
+const K244 = shrinkFit({ ri: 75, rj: 125, ro: 150, pj: 28, E: 200e3 })
 
 const kN = { F: 'kN', L: 'm' }
 const lb = { F: 'lb', L: 'ft' }
@@ -301,6 +333,120 @@ const defs: Record<string, Def> = {
   ]),
   'failure-khurmi314': envelope('Shaft state at d = 92.6 mm', 'u2-failure', 'Principal stresses 128 and −32 MPa at d = 92.6 mm, σt = 160 MPa: on the Tresca hexagon, inside the von Mises ellipse (Khurmi Ex 31.4).', [{ a: 0.8, b: -0.2, name: 'd = 92.6 mm' }]),
   'failure-khurmi318': envelope('Thrust plus torsion', 'u2-failure', 'Principal stresses 30 and −120 MPa against σY = 300 MPa: Tresca F.O.S. 2.0, von Mises 2.18 (Khurmi Ex 31.8, corrected).', [{ a: 0.1, b: -0.4, name: '(30, −120) MPa' }]),
+
+  /* ---- Unit 6: cylinders, spheres, rotating discs ---- */
+  'thin-cyl-fbd': book('fig-8-1', 'Thin cylinder: hoop and longitudinal stress', 'u6-thin', 'Pytel Fig. 8.1', '(a) Hoop and longitudinal stress on the wall; (b) free body for the hoop stress; (c) free body for the longitudinal stress.'),
+  'thin-riveted': book('fig-8-2', 'Riveted cylindrical vessel', 'u6-thin', 'Pytel Fig. 8.2', 'Cylindrical pressure vessel made of curved sheets: longitudinal and girth joints.'),
+  'thin-sphere': book('fig-8-3', 'Thin spherical vessel', 'u6-thin', 'Pytel Fig. 8.3', '(a) Spherical pressure vessel; (b) free-body diagram of a half for the stress σ.'),
+  'thin-p85': book('fig-p8-5', 'Tank with a spherical end cap', 'u6-thin', 'Pytel Fig. P8.5', 'Cylindrical tank, outer radius 2 m, with a spherical end cap meeting the wall at 45° (Dec 2025 Q8).'),
+  'mohr-thin-cyl': mohr('Mohr’s circles of a thin cylinder wall', 'u6-thin', 'σc = 80, σl = 40 MPa, σ₃ ≈ 0: in-plane τmax = 20 MPa, absolute τmax = 40 MPa (slide 21).', { s: { sx: 80, sy: 40, txy: 0 }, unit: 'MPa', threeD: true }),
+  'lame-notes': thickWall('Thick pipe, slides 38–40', 'u6-thick', 'ri = 200, ro = 300 mm, 12 MPa inside: a = 9.6, b = 864 000; hoop 31.2 → 19.2 MPa, radial −12 → 0 MPa.', 200, 300, 12),
+  'lame-2018': thickWall('Thick cylinder, Nov 2018 Q4 b', 'u6-thick', 'ri = 750, ro = 1000 mm, 5 MPa inside: hoop 17.86 → 12.86 MPa, radial −5 → 0; σl = 6.43 MPa.', 750, 1000, 5),
+  'lame-2019': thickWall('Thick cylinder, Nov 2019 Q4 b', 'u6-thick', 'ri = 400, ro = 500 mm, 5 MPa inside: hoop 22.78 → 17.78 MPa, radial −5 → 0; σl = 8.89 MPa.', 400, 500, 5),
+  'compound-k243': {
+    title: 'Compound cylinder, Khurmi Ex 24.3',
+    topicId: 'u6-compound',
+    kind: 'computed',
+    caption: 'Final hoop stress = shrinkage (pj = 8 MPa) + working pressure (60 MPa): inner tube 90.9 → 57.9 MPa, outer tube 122.9 → 95.9 MPa; a single cylinder would have 127.5 MPa at the bore (dashed).',
+    Render: () => (
+      <RadialStress
+        rIn={60}
+        rOut={100}
+        pIn="60 MPa"
+        curves={[
+          { name: 'final hoop (compound)', f: (x) => (x < 80 ? K243.inner.hoop(x) : K243.outer.hoop(x)) + K243.work.hoop(x) },
+          { name: 'single cylinder, same pressure', f: K243.work.hoop, ink: 'muted' },
+        ]}
+        label="Final hoop stress in the compound cylinder of Khurmi Example 24.3, against a single cylinder."
+      />
+    ),
+  },
+  'shrink-k244': {
+    title: 'Shrink-fit stresses, Khurmi Ex 24.4',
+    topicId: 'u6-compound',
+    kind: 'computed',
+    caption: 'After shrinking (pj = 28 MPa at r = 125 mm): inner tube in hoop compression (−59.5 MPa at the junction), outer tube in tension (155.3 MPa); original difference of radii 0.134 mm.',
+    Render: () => (
+      <RadialStress
+        rIn={75}
+        rOut={150}
+        curves={[
+          { name: 'hoop after shrinking', f: (x) => (x < 125 ? K244.inner.hoop(x) : K244.outer.hoop(x)) },
+          { name: 'radial σr = −p', f: (x) => -(x < 125 ? K244.inner.pressure(x) : K244.outer.pressure(x)) },
+        ]}
+        label="Hoop and radial stress after the shrink fit of Khurmi Example 24.4."
+      />
+    ),
+  },
+  'disc-solid': {
+    title: 'Rotating solid disc',
+    topicId: 'u6-rotating',
+    kind: 'computed',
+    caption: 'Solid steel disc, R = 125 mm, 10 000 rev/min, ν = 0.3: both stresses 54.4 MPa at the centre; at the rim σr = 0 and σθ = 23.1 MPa.',
+    Render: () => (
+      <RadialStress
+        rIn={0}
+        rOut={125}
+        rotating
+        curves={[
+          { name: 'hoop σθ', f: (r) => SOLID.hoop(r / 1000) / 1e6 },
+          { name: 'radial σr', f: (r) => SOLID.radial(r / 1000) / 1e6 },
+        ]}
+        label="Hoop and radial stress in a rotating solid disc."
+      />
+    ),
+  },
+  'disc-hollow': {
+    title: 'Rotating disc with a central hole',
+    topicId: 'u6-rotating',
+    kind: 'computed',
+    caption: 'The same disc with a 50 mm hole: σθ = 110 MPa at the hole (twice the solid disc), σr = 0 at both edges and largest (34.8 MPa) at r = √(R₁R₂) = 56 mm (Ryder Ex 1).',
+    Render: () => (
+      <RadialStress
+        rIn={25}
+        rOut={125}
+        rotating
+        curves={[
+          { name: 'hoop σθ', f: (r) => HOLE.hoop(r / 1000) / 1e6 },
+          { name: 'radial σr', f: (r) => HOLE.radial(r / 1000) / 1e6 },
+        ]}
+        label="Hoop and radial stress in a rotating disc with a central hole."
+      />
+    ),
+  },
+  'disc-uniform': {
+    title: 'Disc of uniform strength',
+    topicId: 'u6-rotating',
+    kind: 'computed',
+    caption: 'Thickness t = t₀·exp(−ρω²r²/2σ) for σ = 200 MPa at 10 000 rev/min, scaled to 9.5 mm at the rim (r = 300 mm): 62.7 mm at the shaft (r = 25 mm) (Ryder Ex 2).',
+    Render: () => {
+      const t0 = 9.5 / uniformStrengthThickness(1, 7700, OMEGA, 200e6, 0.3)
+      const pts = Array.from({ length: 61 }, (_, i): [number, number] => {
+        const r = 25 + (275 * i) / 60
+        return [r, uniformStrengthThickness(t0, 7700, OMEGA, 200e6, r / 1000) / 2]
+      })
+      return (
+        <Plot
+          series={[
+            { pts, tone: 'cool', width: 2.2 },
+            { pts: pts.map(([r, t]): [number, number] => [r, -t]), tone: 'cool', width: 2.2 },
+          ]}
+          marks={[
+            { x: 25, y: pts[0][1], label: 't = 62.7 mm at the shaft', dx: 8, dy: -4, tone: 'heat', dot: true },
+            { x: 300, y: 4.75, label: 't = 9.5 mm at the rim', dx: -150, dy: -14, tone: 'heat', dot: true },
+          ]}
+          xLabel="r (mm)"
+          yLabel="± t/2 profile (mm)"
+          xRange={[0, 310]}
+          yRange={[-40, 40]}
+          ticks={{ x: [0, 100, 200, 300], y: [-30, -15, 0, 15, 30] }}
+          width={480}
+          height={280}
+          ariaLabel="Thickness profile of a disc of uniform strength."
+        />
+      )
+    },
+  },
 
   /* ---- Unit 5: columns and springs ---- */
   'col-buckling': book('fig-10-1', 'Buckling of a slender column', 'u5-euler', 'Pytel Fig. 10.1', 'Buckling of a slender column under axial loading.'),
