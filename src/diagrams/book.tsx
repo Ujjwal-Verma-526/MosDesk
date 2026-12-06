@@ -1,0 +1,28 @@
+import { useState } from 'react'
+
+/**
+ * A figure cropped from Pytel's book, served from public/book/<file>.png.
+ * The images are copyrighted and deliberately kept out of git (see .gitignore), so the file may be
+ * missing on a fresh clone; the component then says so instead of showing a broken image.
+ */
+export function BookFigure({ file, alt }: { file: string; alt: string }) {
+  const [missing, setMissing] = useState(false)
+  if (missing) {
+    return (
+      <div className="p-6 text-center text-sm text-muted" role="note">
+        The book figure “{alt}” is not installed on this copy of the app (public/book/{file}.png).
+      </div>
+    )
+  }
+  return (
+    <div className="flex justify-center rounded-lg bg-white p-3">
+      <img
+        src={`${import.meta.env.BASE_URL}book/${file}.png`}
+        alt={alt}
+        loading="lazy"
+        onError={() => setMissing(true)}
+        className="h-auto max-h-[520px] w-auto max-w-full"
+      />
+    </div>
+  )
+}
