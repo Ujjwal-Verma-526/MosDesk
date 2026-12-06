@@ -2,8 +2,9 @@ import { useState } from 'react'
 
 /**
  * A figure cropped from Pytel's book, served from public/book/<file>.png.
- * The images are copyrighted and deliberately kept out of git (see .gitignore), so the file may be
- * missing on a fresh clone; the component then says so instead of showing a broken image.
+ * The images are copyrighted. The user decided (2026-12-06) to commit them to this public repo
+ * anyway, because diagrams are central to Mechanics of Solids. Each figure must cite its book
+ * figure number. If a file is missing the component says so instead of showing a broken image.
  */
 export function BookFigure({ file, alt }: { file: string; alt: string }) {
   const [missing, setMissing] = useState(false)
