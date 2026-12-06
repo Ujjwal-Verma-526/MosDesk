@@ -99,7 +99,7 @@ export function ExampleView({ e, headingLevel = 'h2' }: { e: WorkedExample; head
       </header>
 
       <div className="space-y-5 px-5 py-5">
-        <Part n={1} label={e.source.kind === 'textbook' ? 'Problem (textbook wording)' : 'Problem'}>
+        <Part n={1} label={e.source.kind === 'textbook' ? 'Problem (restated from the textbook)' : 'Problem'}>
           <Markdown tight>{e.statement}</Markdown>
         </Part>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

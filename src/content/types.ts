@@ -103,7 +103,7 @@ export interface WorkedExample {
   title: string
   source: Source
   difficulty: Difficulty
-  /** markdown problem statement (textbook wording kept where the source is textbook) */
+  /** markdown problem statement (restated in our own words, with the book’s numbers and figure) */
   statement: string
   given: string[]
   find: string[]

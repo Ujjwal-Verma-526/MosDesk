@@ -32,8 +32,8 @@ export const UNITS: Unit[] = [
     syllabus:
       'Compound stresses and strains: State of stress at a point, stress tensor, stress invariants, principal stresses and principal planes, plane stress, plane strain, Mohr’s circle, Saint Venant’s principle, strain tensor, Generalized Hooke’s law, Theories of failure.',
     chapterNote:
-      'Ch. 8 §8.4–8.7 (state of stress at a point, plane-stress transformation, Mohr’s circle, absolute maximum shear), §8.9–8.11 (strain transformation, Mohr’s circle for strain, rosette, relation between E, G and ν), Ch. 2 §2.4 (generalized Hooke’s law) and Ch. 12 §12.4 (theories of failure). Not in Pytel: stress tensor and stress invariants, Saint-Venant’s principle by name; write these as supplementary.',
-    refs: [{ chapter: 2, section: '§2.4', pages: '47–53' }, { chapter: 8, section: '§8.4–8.7', pages: '293–318' }, { chapter: 8, section: '§8.9–8.11', pages: '331–348' }, { chapter: 12, section: '§12.4', pages: '444–451' }],
+      'Ch. 8 §8.4–8.7 (state of stress at a point, plane-stress transformation, Mohr’s circle, absolute maximum shear), §8.9–8.11 (strain transformation, Mohr’s circle for strain, rosette, relation between E, G and ν), Ch. 2 §2.4 (generalized Hooke’s law) and Ch. 12 §12.4 (theories of failure). Saint Venant’s principle is in Ch. 1 §1.3b (p. 5) and stresses on inclined planes in §1.3c (pp. 6–7). Not in Pytel: stress tensor and stress invariants; write these as supplementary.',
+    refs: [{ chapter: 1, section: '§1.3b–c', pages: '5–7' }, { chapter: 2, section: '§2.4', pages: '47–53' }, { chapter: 8, section: '§8.4–8.7', pages: '293–318' }, { chapter: 8, section: '§8.9–8.11', pages: '331–348' }, { chapter: 12, section: '§12.4', pages: '444–451' }],
   },
   {
     id: 'u3',
