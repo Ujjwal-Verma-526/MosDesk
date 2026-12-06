@@ -52,7 +52,7 @@ export function DiagramFigure({ id, caption, showTitle = true }: { id: string; c
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2.5">
         {showTitle && <span className="text-sm font-medium text-ink">{meta.title}</span>}
         <div className="flex items-center gap-2">
-          {meta.bookFigure && <span className="num text-[11px] text-muted">cf. Pytel {meta.bookFigure}</span>}
+          {meta.bookFigure && <span className="num text-[11px] text-muted">{meta.bookFigure}</span>}
           <KindBadge kind={meta.kind} />
         </div>
       </div>

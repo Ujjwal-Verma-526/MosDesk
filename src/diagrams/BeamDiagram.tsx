@@ -37,6 +37,7 @@ export function BeamDiagram({ spec, units = { F: 'kN', L: 'm' }, points = [], pa
   const heights: Record<Panel, number> = { load: 150, sfd: 130, bmd: 130, defl: 120 }
   const shown = panels.filter((p) => p !== 'defl' || r.y)
   const total = shown.reduce((s, p) => s + heights[p], 0)
+  const keyXs = keyPositions(spec)
   let top = 0
   return (
     <Sketch w={W} h={total} label={label}>
@@ -45,9 +46,9 @@ export function BeamDiagram({ spec, units = { F: 'kN', L: 'm' }, points = [], pa
         top += heights[p]
         if (p === 'load') return <LoadPanel key={p} spec={spec} r={r} sx={sx} y={y} units={units} points={points} />
         if (p === 'sfd')
-          return <Graph key={p} y={y} h={heights[p]} xs={r.xs} vs={r.V} sx={sx} title={`Shear force (${units.F})`} unit={units.F} ink="cool" />
+          return <Graph key={p} y={y} h={heights[p]} xs={r.xs} vs={r.V} keyXs={keyXs} sx={sx} title={`Shear force (${units.F})`} unit={units.F} ink="cool" />
         if (p === 'bmd')
-          return <Graph key={p} y={y} h={heights[p]} xs={r.xs} vs={r.M} sx={sx} title={`Bending moment (${units.F}·${units.L}), sagging +`} unit={`${units.F}·${units.L}`} ink="heat" />
+          return <Graph key={p} y={y} h={heights[p]} xs={r.xs} vs={r.M} keyXs={keyXs} sx={sx} title={`Bending moment (${units.F}·${units.L}), sagging +`} unit={`${units.F}·${units.L}`} ink="heat" />
         const f = deflScale?.factor ?? 1
         return (
           <Graph
@@ -56,6 +57,7 @@ export function BeamDiagram({ spec, units = { F: 'kN', L: 'm' }, points = [], pa
             h={heights[p]}
             xs={r.xs}
             vs={r.y!.map((v) => v * f)}
+            keyXs={keyXs}
             sx={sx}
             title={`Deflection (${deflScale?.unit ?? units.L}), upward +`}
             unit={deflScale?.unit ?? units.L}
@@ -84,7 +86,7 @@ function LoadPanel({
   points: { x: number; name: string }[]
 }) {
   const beamY = y + 62
-  const marks = [...new Set([0, spec.length, ...spec.supports.map((s) => s.x), ...spec.loads.flatMap(loadMarks)])].sort((a, b) => a - b)
+  const marks = keyPositions(spec)
   return (
     <g>
       <rect x={sx(0)} y={beamY} width={sx(spec.length) - sx(0)} height={8} fill="var(--surface-2, var(--surface))" stroke={INK.ink} strokeWidth={1.4} />
@@ -206,11 +208,17 @@ function SupportGlyph({ kind, x, beamY, atRight }: { kind: 'pin' | 'roller' | 'f
   )
 }
 
+/** ends, supports and every load boundary: where the diagrams can jump or change shape */
+function keyPositions(spec: BeamSpec): number[] {
+  return [...new Set([0, spec.length, ...spec.supports.map((s) => s.x), ...spec.loads.flatMap(loadMarks)])].sort((a, b) => a - b)
+}
+
 function Graph({
   y,
   h,
   xs,
   vs,
+  keyXs,
   sx,
   title,
   unit,
@@ -221,6 +229,7 @@ function Graph({
   h: number
   xs: number[]
   vs: number[]
+  keyXs: number[]
   sx: (x: number) => number
   title: string
   unit: string
@@ -251,18 +260,18 @@ function Graph({
   push(iMax)
   push(iMin)
   if (!onlyExtremes) {
-    for (let i = 1; i < xs.length; i++) {
-      if (xs[i] === xs[i - 1]) {
-        push(i - 1)
-        push(i)
-      }
+    // values at each key position (both sides when the diagram jumps there)
+    for (const k of keyXs) {
+      xs.forEach((x, i) => {
+        if (Math.abs(x - k) < 1e-9) push(i)
+      })
     }
-    // corners: slope changes
+    // interior extremes (e.g. M where V crosses zero under a UDL)
     for (let i = 1; i < xs.length - 1; i++) {
       if (xs[i] === xs[i - 1] || xs[i + 1] === xs[i]) continue
-      const s1 = (vs[i] - vs[i - 1]) / (xs[i] - xs[i - 1])
-      const s2 = (vs[i + 1] - vs[i]) / (xs[i + 1] - xs[i])
-      if (Math.abs(s1 - s2) > 1e-6 * Math.max(1, Math.abs(s1)) * 50 && Math.abs(s1 - s2) > maxAbs * 1e-3) push(i)
+      const d1 = vs[i] - vs[i - 1]
+      const d2 = vs[i + 1] - vs[i]
+      if ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) push(i)
     }
   }
   return (

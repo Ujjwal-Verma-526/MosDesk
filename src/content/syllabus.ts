@@ -95,12 +95,12 @@ export const BOOKS: Record<BookId, { short: string; citation: string; pdfPage: s
   khurmi: {
     short: 'Khurmi',
     citation: 'R.S. Khurmi & N. Khurmi, A Textbook of Strength of Materials (concise ed.), S. Chand',
-    pdfPage: 'printed page = PDF page − 16 (check the page header)',
+    pdfPage: 'printed page = PDF page − 16',
   },
   gere: {
     short: 'Gere',
     citation: 'Gere & Goodno, Mechanics of Materials, Brief ed., Cengage',
-    pdfPage: 'printed page = PDF page − 26 (check the page header)',
+    pdfPage: 'printed page = PDF page − 24',
   },
   ryder: {
     short: 'Ryder',
