@@ -6,6 +6,7 @@ import { solveBeam, valueAt } from '../src/lib/beam'
 import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
 import { solveShaft } from '../src/lib/shaft'
 import { absMaxShear, equivalentStresses, hookeStrain, principal, transform } from '../src/lib/mohr'
+import { euler, helicalSpring, modeShape, rankine, semiEllipticLeaf, seriesStiffness, spiralSpring } from '../src/lib/column'
 
 // Node global, declared here so the script needs no @types/node.
 declare const process: { exitCode?: number }
@@ -167,7 +168,28 @@ function near(name: string, got: number, want: number, tol = 1e-3) {
   near('SP8.13 e1', st.ex * 1e6, 924.3, 2e-3)
   near('SP8.13 e2', st.ey * 1e6, 75.7, 1e-2)
 }
+{
+  // Unit 5: columns and springs (N, mm, MPa)
+  near('Khurmi 25.1 Euler fixed-free', euler(200e3, (Math.PI * 40 ** 4) / 64, 10e3), 2480, 2e-3)
+  const Ih = (Math.PI * (38 ** 4 - 33 ** 4)) / 64
+  const Ah = (Math.PI * (38 ** 2 - 33 ** 2)) / 4
+  near('Khurmi 25.6 Euler', euler(205e3, Ih, 2300), 16880, 2e-3)
+  near('Khurmi 25.6 Rankine', rankine(335, Ah, 1 / 7500, 2300 / Math.sqrt(Ih / Ah)), 17160, 5e-3)
+  near('Ryder Ex 7 Rankine (d = 191.2 mm)', rankine(80, (Math.PI / 4) * (250 ** 2 - 191.157 ** 2), 1 / 6400, 5000 / Math.sqrt((250 ** 2 + 191.157 ** 2) / 16)), 1e6, 1e-4)
+  const hs = helicalSpring({ W: 100, D: 50, d: 5, n: 12, G: 80e3 })
+  near('Khurmi 22.6 deflection', hs.deflection, 24)
+  near('Khurmi 22.6 tau', hs.tauMax, 101.9, 2e-3)
+  near('notes Q1 helical deflection', helicalSpring({ W: 500, D: 100, d: 10, n: 10, G: 80e3 }).deflection, 50)
+  near('Khurmi 22.1 leaf deflection (n = 6)', semiEllipticLeaf({ W: 2000, l: 1000, n: 6, b: 50, t: 10, E: 200e3 }).deflection, 12.5)
+  near('Khurmi 22.1 leaf stress (n = 6)', semiEllipticLeaf({ W: 2000, l: 1000, n: 6, b: 50, t: 10, E: 200e3 }).stress, 100)
+  const sp = spiralSpring({ T: 25, l: 2500, b: 6, t: 0.25, E: 208e3 })
+  near('Ryder Ex 9 spiral stress', sp.stress, 800)
+  near('Ryder Ex 9 spiral turns', sp.turns, 7.6, 1e-2)
+  near('series 10 & 15 N/mm', seriesStiffness(10, 15), 6)
+  near('mode fixed-pinned v(0)', modeShape('fixed-pinned', 0) + 1, 1, 1e-9)
+  near('mode fixed-pinned v(1)', modeShape('fixed-pinned', 1) + 1, 1, 1e-9)
+}
 if (failures) {
   console.error(`\n${failures} check(s) failed`)
   process.exitCode = 1
-} else console.log('\nbeam, section, shaft and stress-transformation solvers OK')
+} else console.log('\nbeam, section, shaft, stress-transformation and column/spring solvers OK')

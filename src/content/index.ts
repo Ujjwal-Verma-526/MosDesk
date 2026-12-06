@@ -18,6 +18,8 @@ export { BOOK, BOOKS, TOTAL_HOURS, UNITS }
 
 /** e.g. "Pytel Ch 1 §1.3 · p. 5" */
 export function refLabel(r: BookRef): string {
+  // the teacher's slides: `chapter` holds the unit number and `pages` the slide numbers
+  if (r.book === 'notes') return `${BOOKS.notes.short} Unit ${r.chapter}${r.section ? ` ${r.section}` : ''} · slides ${r.pages}`
   return `${BOOKS[r.book ?? 'pytel'].short} Ch ${r.chapter}${r.section ? ` ${r.section}` : ''} · p. ${r.pages}`
 }
 

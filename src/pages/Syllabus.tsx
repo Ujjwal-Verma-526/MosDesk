@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Search } from 'lucide-react'
-import { BOOK, QUESTIONS, TOPICS, UNITS, examplesOfTopic } from '../content'
+import { BOOK, QUESTIONS, TOPICS, UNITS, examplesOfTopic, refLabel } from '../content'
 import type { Coverage } from '../content/types'
 import { useStore, type TopicStatus } from '../lib/store'
 import { Chip, CoverageBadge, HighlightStar, PageHeader, STATUS_META, StatusControl, input } from '../components/ui'
@@ -93,8 +93,8 @@ export function SyllabusPage() {
                   </h2>
                   <div className="num mt-2 space-y-0.5 text-[11px] text-muted">
                     {u.refs.map((r) => (
-                      <div key={`${r.chapter}-${r.section}`}>
-                        Ch {r.chapter} {r.section ?? ''} · pp. {r.pages}
+                      <div key={`${r.book ?? 'pytel'}-${r.chapter}-${r.section}`}>
+                        {refLabel(r)}
                       </div>
                     ))}
                   </div>
@@ -133,8 +133,8 @@ export function SyllabusPage() {
                           {t.coverageNote && <p className="mt-2 text-[12.5px] text-muted">{t.coverageNote}</p>}
                           <div className="num mt-2 flex flex-wrap gap-x-3 text-[11px] text-muted">
                             {t.refs.map((r) => (
-                              <span key={`${r.chapter}-${r.section}`}>
-                                Ch {r.chapter} {r.section} · p. {r.pages}
+                              <span key={`${r.book ?? 'pytel'}-${r.chapter}-${r.section}`}>
+                                {refLabel(r)}
                               </span>
                             ))}
                             <span>

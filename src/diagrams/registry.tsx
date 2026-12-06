@@ -6,6 +6,9 @@ import { shapes } from '../lib/section'
 import { ShaftDiagram, ShaftSectionStress, type ShaftDiagramProps } from './ShaftDiagram'
 import { RectTorsion } from './sketches'
 import { FailureEnvelope, MohrDiagram, StressElements, type MohrProps } from './MohrDiagram'
+import { ColumnCurve, ColumnModes } from './ColumnDiagram'
+import { HelicalSpring, LeafSpring, SpiralSpring, SpringSystems } from './springs'
+import type { EndCondition } from '../lib/column'
 import { principal, transform, type PlaneStress } from '../lib/mohr'
 import type { DiagramMeta } from '../content/types'
 
@@ -64,6 +67,16 @@ const fmt1 = (v: number) => String(Number(v.toFixed(1)))
 const P84 = principal({ sx: 30, sy: 60, txy: 40 })
 const P85 = principal({ sx: 8000, sy: 4000, txy: 3000 })
 const P2024 = principal({ sx: 5, sy: 10, txy: 5 })
+
+/** Buckled mode shapes for the given end conditions. */
+function modes(title: string, topicId: string, caption: string, ends: EndCondition[]): Def {
+  return { title, topicId, kind: 'computed', caption, Render: () => <ColumnModes ends={ends} label={caption} /> }
+}
+
+/** Hand-drawn sketch (no numbers computed in the drawing). */
+function sketch(title: string, topicId: string, caption: string, Render: (p: { label: string }) => React.ReactElement): Def {
+  return { title, topicId, kind: 'qualitative', caption, Render: () => <Render label={caption} /> }
+}
 
 const kN = { F: 'kN', L: 'm' }
 const lb = { F: 'lb', L: 'ft' }
@@ -288,6 +301,61 @@ const defs: Record<string, Def> = {
   ]),
   'failure-khurmi314': envelope('Shaft state at d = 92.6 mm', 'u2-failure', 'Principal stresses 128 and −32 MPa at d = 92.6 mm, σt = 160 MPa: on the Tresca hexagon, inside the von Mises ellipse (Khurmi Ex 31.4).', [{ a: 0.8, b: -0.2, name: 'd = 92.6 mm' }]),
   'failure-khurmi318': envelope('Thrust plus torsion', 'u2-failure', 'Principal stresses 30 and −120 MPa against σY = 300 MPa: Tresca F.O.S. 2.0, von Mises 2.18 (Khurmi Ex 31.8, corrected).', [{ a: 0.1, b: -0.4, name: '(30, −120) MPa' }]),
+
+  /* ---- Unit 5: columns and springs ---- */
+  'col-buckling': book('fig-10-1', 'Buckling of a slender column', 'u5-euler', 'Pytel Fig. 10.1', 'Buckling of a slender column under axial loading.'),
+  'col-critical': book('fig-10-2', 'Definition of the critical load', 'u5-euler', 'Pytel Fig. 10.2', '(a) Column bent by end couples M₀; (b) with M < M₀ an axial load keeps the deflection; (c) at P = P_cr it is held with no couples.'),
+  'col-euler-fbd': book('fig-10-3', 'Pinned column and its free-body diagram', 'u5-euler', 'Pytel Fig. 10.3', '(a) Buckling of a simply supported column; (b) free-body diagram for the bending moment M = Pv.'),
+  'col-modes-n': book('fig-10-4', 'First three buckling modes', 'u5-euler', 'Pytel Fig. 10.4', 'First three buckling mode shapes of a simply supported column: P_cr, 4P_cr, 9P_cr.'),
+  'col-fixed-fixed': book('fig-10-5', 'Column with built-in ends', 'u5-euler', 'Pytel Fig. 10.5', 'Buckling of a column with built-in ends: the middle half between the inflection points is a pinned column, L_e = L/2.'),
+  'col-cantilever': book('fig-10-6', 'Cantilever column', 'u5-euler', 'Pytel Fig. 10.6', 'Buckling of a cantilever column: half of a pinned column of length 2L, so L_e = 2L.'),
+  'col-propped': book('fig-10-7', 'Propped cantilever column', 'u5-euler', 'Pytel Fig. 10.7', 'Buckling of a propped cantilever column: L_e ≈ 0.7L.'),
+  'col-sigma-cr': book('fig-10-8', 'Critical stress against slenderness', 'u5-euler', 'Pytel Fig. 10.8', 'Critical stress against slenderness ratio for structural steel; below L_e/r = 100 the Euler stress is not meaningful.'),
+  'col-p1011': book('fig-p10-11', 'Column stayed by cables', 'u5-euler', 'Pytel Fig. P10.11', 'The 5 m wood column, 100 mm × 40 mm, built in at its base and stayed by two cables at 60° (Dec 2025 Q11).'),
+  'col-end-conditions': modes('Mode shapes for the four end conditions', 'u5-euler', 'Buckled shapes from the elastic-curve solutions for the four end conditions, with L_e between the points of zero moment (dots).', ['pinned-pinned', 'fixed-free', 'fixed-fixed', 'fixed-pinned']),
+  'col-pinned-modes': modes('Pinned–pinned column', 'u5-euler', 'Both ends pinned: half a sine wave, L_e = L.', ['pinned-pinned']),
+  'col-cantilever-modes': modes('Fixed–free column', 'u5-euler', 'One end fixed, the other free: a quarter wave, L_e = 2L.', ['fixed-free']),
+  'col-fixed-modes': modes('Fixed–fixed column', 'u5-euler', 'Both ends fixed: inflection points at L/4 from each end, L_e = L/2.', ['fixed-fixed']),
+  'col-p1011-modes': modes('Two planes, two end conditions', 'u5-euler', 'In the cable plane the top is held (fixed–pinned, L_e = 0.7L, weak axis); out of it the top is free (fixed–free, L_e = 2L, strong axis).', ['fixed-pinned', 'fixed-free']),
+  'col-curves': {
+    title: 'Euler, Rankine and Johnson curves',
+    topicId: 'u5-empirical',
+    kind: 'computed',
+    caption: 'Mild steel, pinned ends: Euler (E = 208 GPa, dashed above σc), Rankine–Gordon (σc = 320 MPa, a = 1/7500) and Johnson’s parabola (σc = 290 MPa, b = 0.00003) up to its tangent point; the 40 mm rod at L_e/k = 80 marked.',
+    Render: () => (
+      <ColumnCurve
+        E={208e3}
+        sigmaC={320}
+        a={1 / 7500}
+        b={0.00003}
+        sigmaJ={290}
+        marks={[
+          { x: 80, y: 172.7, label: 'Rankine 172.7', dx: 8, dy: 14, tone: 'heat', dot: true },
+          { x: 80, y: 234.3, label: 'Johnson 234.3', dx: 8, dy: -6, tone: 'ink', dot: true },
+        ]}
+        label="Mild steel, pinned ends: Euler, Rankine–Gordon and Johnson curves of P/A against slenderness ratio."
+      />
+    ),
+  },
+  'col-curves-khurmi': {
+    title: 'Euler and Rankine, Khurmi Ex 25.6',
+    topicId: 'u5-empirical',
+    kind: 'computed',
+    caption: 'Steel, σc = 335 MPa, a = 1/7500, E = 205 GPa: at L_e/k = 183 the Euler (60.6 MPa) and Rankine (61.4 MPa) stresses nearly coincide (Khurmi Ex 25.6).',
+    Render: () => (
+      <ColumnCurve
+        E={205e3}
+        sigmaC={335}
+        a={1 / 7500}
+        marks={[{ x: 182.8, y: 61.4, label: 'L_e/k = 183', dx: -78, dy: -14, tone: 'ink', dot: true }]}
+        label="Euler and Rankine curves for the hollow steel column of Khurmi Example 25.6."
+      />
+    ),
+  },
+  'spring-helical': sketch('Close-coiled helical spring', 'u5-springs', 'Close-coiled helical spring under axial load W; each section of the wire carries the torque T = WR.', (p) => <HelicalSpring {...p} />),
+  'spring-leaf': sketch('Semi-elliptic leaf spring', 'u5-springs', 'Semi-elliptic (carriage) leaf spring: load W at the centre, W/2 at each eye, span l.', (p) => <LeafSpring {...p} />),
+  'spring-spiral': sketch('Flat spiral spring', 'u5-springs', 'Flat spiral spring wound by a torque T at the spindle, pinned at its outer end O.', (p) => <SpiralSpring {...p} />),
+  'spring-systems': sketch('Springs in series and parallel', 'u5-springs', 'Springs in series carry the same load; springs in parallel have the same deflection.', (p) => <SpringSystems {...p} />),
 
   /* ---- Unit 4: torsion ---- */
   'torsion-deform': book('fig-3-1', 'Deformation of a shaft in torsion', 'u4-circular-shafts', 'Pytel Fig. 3.1', 'The straight line AB on the shaft becomes the helix AB′ as the free end rotates through θ.'),
