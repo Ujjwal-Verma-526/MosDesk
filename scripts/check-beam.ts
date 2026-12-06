@@ -4,6 +4,7 @@
  */
 import { solveBeam, valueAt } from '../src/lib/beam'
 import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
+import { solveShaft } from '../src/lib/shaft'
 
 // Node global, declared here so the script needs no @types/node.
 declare const process: { exitCode?: number }
@@ -97,7 +98,30 @@ function near(name: string, got: number, want: number, tol = 1e-3) {
   near('SP5.6 tau glue (MPa)', shearStressAt(glued, 24e3, 160), 0.8333)
   near('SP5.6 tau NA (MPa)', shearStressAt(glued, 24e3, 120), 0.9375)
 }
+// 11. Pytel SP 3.1: C fixed, BC 3 ft, AB 5 ft, 2 in dia, G 12e6 psi; T_BC 500, T_AB 900 lb·ft
+{
+  const r = solveShaft({
+    segments: [{ length: 36, d: 2, G: 12e6 }, { length: 60, d: 2, G: 12e6 }],
+    torques: [{ x: 36, T: -400 * 12 }, { x: 96, T: 900 * 12 }],
+    fixed: 'left',
+  })
+  near('SP3.1 T_BC', r.segments[0].T, 6000)
+  near('SP3.1 tau_AB (psi)', r.segments[1].tauMax, 6875.5, 2e-3)
+  near('SP3.1 phi_A (rad)', r.stations[2].phi, 0.04584, 2e-3)
+}
+// 12. Pytel SP 3.2: both ends fixed, Al 6 ft 3 in G 4e6 + steel 3 ft 2 in G 12e6, 10 kip·in at the joint
+{
+  const r = solveShaft({
+    segments: [{ length: 72, d: 3, G: 4e6 }, { length: 36, d: 2, G: 12e6 }],
+    torques: [{ x: 72, T: 10e3 }],
+    fixed: 'both',
+  })
+  near('SP3.2 |T_al|', Math.abs(r.segments[0].T), 4576, 2e-3)
+  near('SP3.2 |tau_al|', Math.abs(r.segments[0].tauMax), 863, 2e-3)
+  near('SP3.2 |tau_st|', Math.abs(r.segments[1].tauMax), 3450, 2e-3)
+  near('SP3.2 twist closes', Math.abs(r.stations[2].phi), 0)
+}
 if (failures) {
   console.error(`\n${failures} check(s) failed`)
   process.exitCode = 1
-} else console.log('\nbeam and section solvers OK')
+} else console.log('\nbeam, section and shaft solvers OK')

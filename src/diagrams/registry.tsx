@@ -3,6 +3,8 @@ import { BookFigure } from './book'
 import { BeamDiagram, type BeamDiagramProps } from './BeamDiagram'
 import { SectionDiagram, type SectionDiagramProps } from './SectionDiagram'
 import { shapes } from '../lib/section'
+import { ShaftDiagram, ShaftSectionStress, type ShaftDiagramProps } from './ShaftDiagram'
+import { RectTorsion } from './sketches'
 import type { DiagramMeta } from '../content/types'
 
 export interface DiagramEntry {
@@ -26,6 +28,19 @@ function beam(title: string, topicId: string, caption: string, props: Omit<BeamD
 function section(title: string, topicId: string, caption: string, props: Omit<SectionDiagramProps, 'label'>): Def {
   return { title, topicId, kind: 'computed', caption, Render: () => <SectionDiagram {...props} label={caption} /> }
 }
+
+/** A shaft solved by the shaft solver: segments, applied torques, internal torque and twist. */
+function shaft(title: string, topicId: string, caption: string, props: Omit<ShaftDiagramProps, 'label'>): Def {
+  return { title, topicId, kind: 'computed', caption, Render: () => <ShaftDiagram {...props} label={caption} /> }
+}
+
+/** Shear stress across a solid or hollow circular section, τ = Tρ/J (SI: N·m, m → MPa, mm). */
+function torsionSection(title: string, topicId: string, caption: string, d: number, T: number, di = 0): Def {
+  return { title, topicId, kind: 'computed', caption, Render: () => <ShaftSectionStress d={d} di={di} T={T} label={caption} /> }
+}
+
+const SI_SHAFT = { T: { unit: 'N·m' }, L: { unit: 'm' }, d: { unit: 'mm', factor: 1000 }, tau: { unit: 'MPa', factor: 1e-6 } }
+const US_SHAFT = { T: { unit: 'lb·ft', factor: 1 / 12 }, L: { unit: 'ft', factor: 1 / 12 }, d: { unit: 'in' }, tau: { unit: 'psi' } }
 
 const kN = { F: 'kN', L: 'm' }
 const lb = { F: 'lb', L: 'ft' }
@@ -187,6 +202,56 @@ const defs: Record<string, Def> = {
     panels: ['load', 'bmd', 'defl'],
     deflScale: { factor: 1000, unit: 'mm' },
   }),
+
+  /* ---- Unit 4: torsion ---- */
+  'torsion-deform': book('fig-3-1', 'Deformation of a shaft in torsion', 'u4-circular-shafts', 'Pytel Fig. 3.1', 'The straight line AB on the shaft becomes the helix AB′ as the free end rotates through θ.'),
+  'torsion-strain': book('fig-3-2', 'Shear strain in a twisted core', 'u4-circular-shafts', 'Pytel Fig. 3.2', 'Shear strain of a material element caused by twisting, and the corresponding shear stress.'),
+  'torsion-stress-dist': book('fig-3-3', 'Shear stress along a radius', 'u4-circular-shafts', 'Pytel Fig. 3.3', 'Distribution of shear stress along the radius of a circular shaft.'),
+  'polar-moments': book('fig-3-6', 'Polar moments of inertia', 'u4-circular-shafts', 'Pytel Fig. 3.6', 'Polar moments of inertia of solid and hollow circular areas.'),
+  'thin-tube': book('fig-3-7', 'Thin-walled tube in torsion', 'u4-noncircular', 'Pytel Fig. 3.7', 'Thin-walled tube under torque: wall shear stress and equilibrium of a wall element.'),
+  'thin-tube-median': book('fig-3-8', 'Median line and enclosed area', 'u4-noncircular', 'Pytel Fig. 3.8', 'Shear flow on the median line; r ds = 2 dA₀, so T = 2A₀q.'),
+  'shaft-sp31': shaft('Shaft built in at one end with two torques', 'u4-circular-shafts', '2 in steel shaft built in at C, 400 lb·ft at B and 900 lb·ft (opposite sense) at the free end A (Pytel Sample Problem 3.1).', {
+    spec: { segments: [{ length: 36, d: 2, G: 12e6 }, { length: 60, d: 2, G: 12e6 }], torques: [{ x: 36, T: -4800 }, { x: 96, T: 10800 }], fixed: 'left' },
+    show: US_SHAFT,
+    points: [{ x: 0, name: 'C' }, { x: 36, name: 'B' }, { x: 96, name: 'A' }],
+  }),
+  'shaft-sp32': shaft('Composite shaft fixed at both ends', 'u4-circular-shafts', 'Aluminium (3 in, 6 ft) and steel (2 in, 3 ft) shaft fixed at both ends, with 10 kip·in at the joint (Pytel Sample Problem 3.2).', {
+    spec: { segments: [{ length: 72, d: 3, G: 4e6, label: 'Al' }, { length: 36, d: 2, G: 12e6, label: 'steel' }], torques: [{ x: 72, T: 10e3 }], fixed: 'both' },
+    show: { T: { unit: 'lb·in' }, L: { unit: 'ft', factor: 1 / 12 }, d: { unit: 'in' }, tau: { unit: 'psi' } },
+  }),
+  'shaft-sp35': shaft('Rolling-mill shaft', 'u4-circular-shafts', 'Solid steel shaft, 3 m, d = 58.74 mm, carrying 1591.5 N·m (20 kW at 2 Hz); G = 83 GPa (Pytel Sample Problem 3.5).', {
+    spec: { segments: [{ length: 3, d: 0.05874, G: 83e9 }], torques: [{ x: 3, T: 1591.5 }], fixed: 'left' },
+    show: SI_SHAFT,
+  }),
+  'shaft-sp811': shaft('Torque along the pulley shaft', 'u4-combined', 'Shaft ABCD on bearings: 1500 N·m in at B, 1000 N·m in at C, 2500 N·m out at D (Pytel Sample Problem 8.11).', {
+    spec: { segments: [{ length: 1, d: 0.0691, G: 80e9 }, { length: 2, d: 0.0691, G: 80e9 }, { length: 1, d: 0.0691, G: 80e9 }], torques: [{ x: 1, T: -1500 }, { x: 3, T: -1000 }, { x: 4, T: 2500 }], fixed: 'none' },
+    show: SI_SHAFT,
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'B' }, { x: 3, name: 'C' }, { x: 4, name: 'D' }],
+    panels: ['shaft', 'torque'],
+  }),
+  'beam-sp811': beam('Bending of the pulley shaft', 'u4-combined', 'Shaft on bearings at A and D with 4000 N at B and 3000 N at C (Pytel Sample Problem 8.11).', {
+    spec: { length: 4, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 4 }], loads: [{ kind: 'point', x: 1, P: 4000 }, { kind: 'point', x: 3, P: 3000 }] },
+    units: { F: 'N', L: 'm' },
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'B' }, { x: 3, name: 'C' }, { x: 4, name: 'D' }],
+    panels: ['load', 'bmd'],
+  }),
+  'beam-q-comb': beam('Shaft under bending and torsion', 'u4-combined', 'Shaft on bearings 2 m apart with 8 kN at midspan: M = 4 kN·m at the centre, where it also carries T = 6 kN·m.', {
+    spec: { length: 2, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 2 }], loads: [{ kind: 'point', x: 1, P: 8 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'C' }, { x: 2, name: 'B' }],
+    panels: ['load', 'bmd'],
+  }),
+  'sec-torsion-solid': torsionSection('Torsional shear stress, solid shaft', 'u4-circular-shafts', 'Solid shaft d = 58.74 mm under 1591.5 N·m: τ = 40 MPa at the surface, zero at the axis.', 0.05874, 1591.5),
+  'sec-torsion-hollow': torsionSection('Torsional shear stress, hollow shaft', 'u4-circular-shafts', 'Hollow shaft 125/75 mm under 10 kN·m: 18.0 MPa at the bore, 30.0 MPa at the surface.', 0.125, 10e3, 0.075),
+  'sec-torsion-power': torsionSection('Shaft sized from power', 'u4-circular-shafts', 'Solid shaft d = 80.5 mm under the maximum torque 7162 N·m: 70 MPa at the surface.', 0.0805, 7162),
+  'sec-torsion-energy': torsionSection('Shaft twisted to 80 MPa', 'u4-circular-shafts', 'Solid shaft d = 50 mm under 1963 N·m: τ_max = 80 MPa.', 0.05, 1963.5),
+  'rect-torsion': {
+    title: 'Rectangular bar in torsion',
+    topicId: 'u4-noncircular',
+    kind: 'qualitative',
+    caption: 'Rectangular section 60 × 30 mm in torsion: shear stress zero at the corners and largest at the middle of the long sides.',
+    Render: () => <RectTorsion a={60} b={30} tauMax={37.6} label="Rectangular section 60 × 30 mm in torsion: shear stress zero at the corners and largest at the middle of the long sides." />,
+  },
 
   /* ---- Unit 1 ---- */
   'internal-deformations': book('fig-1-4', 'Deformations produced by P, V, T and M', 'u1-axial-stress', 'Pytel Fig. 1.4', 'Deformations produced by the components of the internal force and couple: elongation, shear, twisting and bending.'),
