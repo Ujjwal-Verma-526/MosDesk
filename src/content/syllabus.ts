@@ -64,8 +64,8 @@ export const UNITS: Unit[] = [
     syllabus:
       'Columns and struts: Columns of different end conditions and failure of columns, Euler’s formula; Rankine-Gordon’s formula, Johnson’s empirical formula for axially loaded columns and their applications. Springs: Deflection of springs, Close-coiled helical spring, spiral and leaf springs.',
     chapterNote:
-      'Ch. 10 §10.1–10.5 (Euler, critical load, intermediate-column design formulas, secant formula) covers columns. Springs (close-coiled helical, spiral, leaf) are NOT in Pytel at all, and neither is Rankine-Gordon or Johnson’s formula by those names (Johnson’s is the parabolic intermediate-column formula): write them as supplementary from Gere, Popov or Hibbeler.',
-    refs: [{ chapter: 10, section: '§10.1–10.5', pages: '371–396' }],
+      'Pytel Ch. 10 §10.1–10.5 covers Euler, end conditions and the intermediate-column formulas. Pytel does not name Rankine–Gordon or Johnson’s formula and has no springs, so those come from Khurmi (Ch. 25 columns, Ch. 22 springs), Ryder (Ch. 13 springs, Ch. 14 struts) and the teacher’s Unit 5 notes.',
+    refs: [{ chapter: 10, section: '§10.1–10.5', pages: '371–396' }, { book: 'khurmi', chapter: 25, pages: '528–547' }, { book: 'khurmi', chapter: 22, pages: '481–496' }, { book: 'ryder', chapter: 13, pages: '225–235' }, { book: 'notes', chapter: 5, pages: '1–13' }],
   },
   {
     id: 'u6',
@@ -75,8 +75,8 @@ export const UNITS: Unit[] = [
     syllabus:
       'Cylinders and spheres: Thin Cylinders and spheres; Derivation of formulae and calculation of hoop stress, longitudinal stress in a thin cylinder and sphere subjected to internal pressure. Thick cylinders: Hoop, radial and longitudinal stresses in thick cylinders due to internal and external pressures, Compound cylinders, Stresses in shrink fits. Rotating disc of uniform thickness, disc of variable thickness, Rotating cylinder.',
     chapterNote:
-      'Only thin-walled pressure vessels are in Pytel: Ch. 8 §8.2 (cylinder and sphere, hoop and longitudinal stress). Thick cylinders, compound cylinders, shrink fits, rotating discs and rotating cylinders are NOT in Pytel: write them as supplementary from the syllabus reference books.',
-    refs: [{ chapter: 8, section: '§8.2', pages: '278–283' }],
+      'Pytel Ch. 8 §8.2 covers thin cylinders and spheres only. Thick cylinders (Lamé), compound cylinders and shrink fits come from Khurmi Ch. 23–24 and the teacher’s Unit 6 notes; rotating discs and cylinders from Ryder Ch. 16.',
+    refs: [{ chapter: 8, section: '§8.2', pages: '278–283' }, { book: 'khurmi', chapter: 23, pages: '497–509' }, { book: 'khurmi', chapter: 24, pages: '510–521' }, { book: 'ryder', chapter: 16, pages: '287–291' }, { book: 'notes', chapter: 6, pages: '15–40' }],
   },
 ]
 

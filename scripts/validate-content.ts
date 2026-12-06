@@ -149,7 +149,7 @@ ${q.solution}`, q.noDiagram))
 
 /* ---------- papers: every paper declares its own layout (`format`) and must add up ---------- */
 const KINDS = ['official', 'generated', 'predicted'] as const
-if (!PAPERS.some((p) => p.kind === 'official')) warnings.push('no official paper entered yet')
+if (!PAPERS.some((p) => p.kind === 'official')) fail('no official paper entered')
 
 function checkPart(part: PaperPart, where: string) {
   claim(part.id, `paper part ${where}`)
@@ -201,7 +201,7 @@ PAPERS.forEach((paper) => {
 /* ---------- coverage ---------- */
 UNITS.forEach((u) => {
   const ts = TOPICS.filter((t) => t.unitId === u.id)
-  if (ts.length === 0) return warnings.push(`unit ${u.id} has no topics yet (shell)`)
+  if (ts.length === 0) return fail(`unit ${u.id} has no topics`)
   const qs = QUESTIONS.filter((q) => ts.some((t) => t.id === q.topicId))
   // Targets, reported as warnings while a unit is still being written; make them errors once every unit is complete.
   if (qs.length < 8) warnings.push(`unit ${u.id} has only ${qs.length} questions (target 8+)`)
