@@ -7,3 +7,5 @@ source/*.jpg
 source/*.png
 *.log
 .DS_Store
+
+__pycache__/

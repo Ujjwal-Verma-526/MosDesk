@@ -5,6 +5,7 @@
 import { solveBeam, valueAt } from '../src/lib/beam'
 import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
 import { solveShaft } from '../src/lib/shaft'
+import { absMaxShear, equivalentStresses, hookeStrain, principal, transform } from '../src/lib/mohr'
 
 // Node global, declared here so the script needs no @types/node.
 declare const process: { exitCode?: number }
@@ -121,7 +122,52 @@ function near(name: string, got: number, want: number, tol = 1e-3) {
   near('SP3.2 |tau_st|', Math.abs(r.segments[1].tauMax), 3450, 2e-3)
   near('SP3.2 twist closes', Math.abs(r.stations[2].phi), 0)
 }
+// ---- plane stress (Pytel §8.5–8.7) and failure theories (Pytel §12.4, Khurmi Ch. 31) ----
+{
+  const t = transform({ sx: 30, sy: 60, txy: 40 }, 30) // SP 8.4
+  near('SP8.4 sx prime', t.sx, 72.1, 2e-3)
+  near('SP8.4 sy prime', t.sy, 17.9, 3e-3)
+  near('SP8.4 txy prime', t.txy, 33.0, 2e-3)
+  const p5 = principal({ sx: 8000, sy: 4000, txy: 3000 }) // SP 8.5
+  near('SP8.5 s1', p5.s1, 9606, 1e-3)
+  near('SP8.5 s2', p5.s2, 2394, 1e-3)
+  near('SP8.5 theta1', p5.theta1, 28.15, 1e-3)
+  const p6 = principal({ sx: 40, sy: -100, txy: -50 }) // SP 8.6
+  near('SP8.6 tau_max', p6.R, 86.0, 1e-3)
+  near('SP8.6 tau at 27.23 deg', transform({ sx: 40, sy: -100, txy: -50 }, 27.23).txy, -86.0, 1e-3)
+  const p7 = principal({ sx: 40, sy: 20, txy: 16 }) // SP 8.7
+  near('SP8.7 s1', p7.s1, 48.87, 1e-3)
+  near('SP8.7 s2', p7.s2, 11.13, 2e-3)
+  near('SP8.7 theta1', p7.theta1, 29.0, 2e-3)
+  const t7 = transform({ sx: 40, sy: 20, txy: 16 }, 50)
+  near('SP8.7 sx prime', t7.sx, 44.0, 2e-3)
+  near('SP8.7 sy prime', t7.sy, 15.98, 2e-3)
+  near('SP8.7 txy prime', t7.txy, -12.63, 2e-3)
+  near('SP8.8 tau_abs', absMaxShear(50, 20), 25)
+  // SP 12.7: 3 in bar, M = 2.21 kip·ft, sigma_yp = 40 ksi -> T = 102.67 (Tresca), 118.5 kip·in (von Mises)
+  const sig = (32 * 2.21 * 12) / (Math.PI * 27)
+  const tauOf = (T: number) => (16 * T) / (Math.PI * 27)
+  const pr = (T: number) => principal({ sx: sig, sy: 0, txy: tauOf(T) })
+  const solve = (f: (T: number) => number) => {
+    let a = 0
+    let b = 1000
+    for (let i = 0; i < 80; i++) {
+      const m = (a + b) / 2
+      if (f(m) > 40) b = m
+      else a = m
+    }
+    return a
+  }
+  near('SP12.7 Tresca T', solve((T) => { const q = pr(T); return equivalentStresses([q.s1, q.s2, 0], 0.3).tresca }), 102.67, 2e-3)
+  near('SP12.7 von Mises T', solve((T) => { const q = pr(T); return equivalentStresses([q.s1, q.s2, 0], 0.3).vonMises }), 118.5, 2e-3)
+  // Khurmi Ex 31.5: 175, 125, -50 MPa, nu 0.24 -> equivalent 157
+  near('Khurmi 31.5 St Venant', equivalentStresses([175, 125, -50], 0.24).stVenant, 157)
+  // SP 8.13 inverse: principal strains 924.3, 75.7 με -> 208, 77.6 MPa (E 200 GPa, nu 0.3)
+  const st = hookeStrain({ sx: 208.0e6, sy: 77.6e6, sz: 0, txy: 0, tyz: 0, tzx: 0 }, 200e9, 0.3)
+  near('SP8.13 e1', st.ex * 1e6, 924.3, 2e-3)
+  near('SP8.13 e2', st.ey * 1e6, 75.7, 1e-2)
+}
 if (failures) {
   console.error(`\n${failures} check(s) failed`)
   process.exitCode = 1
-} else console.log('\nbeam, section and shaft solvers OK')
+} else console.log('\nbeam, section, shaft and stress-transformation solvers OK')

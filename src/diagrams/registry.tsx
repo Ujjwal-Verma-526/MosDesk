@@ -5,6 +5,8 @@ import { SectionDiagram, type SectionDiagramProps } from './SectionDiagram'
 import { shapes } from '../lib/section'
 import { ShaftDiagram, ShaftSectionStress, type ShaftDiagramProps } from './ShaftDiagram'
 import { RectTorsion } from './sketches'
+import { FailureEnvelope, MohrDiagram, StressElements, type MohrProps } from './MohrDiagram'
+import { principal, transform, type PlaneStress } from '../lib/mohr'
 import type { DiagramMeta } from '../content/types'
 
 export interface DiagramEntry {
@@ -41,6 +43,27 @@ function torsionSection(title: string, topicId: string, caption: string, d: numb
 
 const SI_SHAFT = { T: { unit: 'N·m' }, L: { unit: 'm' }, d: { unit: 'mm', factor: 1000 }, tau: { unit: 'MPa', factor: 1e-6 } }
 const US_SHAFT = { T: { unit: 'lb·ft', factor: 1 / 12 }, L: { unit: 'ft', factor: 1 / 12 }, d: { unit: 'in' }, tau: { unit: 'psi' } }
+
+/** Mohr's circle drawn from the stress (or strain) state. */
+function mohr(title: string, topicId: string, caption: string, props: Omit<MohrProps, 'label'>): Def {
+  return { title, topicId, kind: 'computed', caption, Render: () => <MohrDiagram {...props} label={caption} /> }
+}
+
+/** Stress elements: the given state and the same state on elements rotated by each angle. */
+function elements(title: string, topicId: string, caption: string, s: PlaneStress, unit: string, views: { deg: number; title: string }[]): Def {
+  const items = views.map((v) => ({ s: v.deg === 0 ? s : transform(s, v.deg), deg: v.deg, title: v.title }))
+  return { title, topicId, kind: 'computed', caption, Render: () => <StressElements items={items} unit={unit} label={caption} /> }
+}
+
+/** Failure envelopes with principal states (σ1/σY, σ2/σY) marked. */
+function envelope(title: string, topicId: string, caption: string, points: { a: number; b: number; name: string }[]): Def {
+  return { title, topicId, kind: 'computed', caption, Render: () => <FailureEnvelope points={points} label={caption} /> }
+}
+
+const fmt1 = (v: number) => String(Number(v.toFixed(1)))
+const P84 = principal({ sx: 30, sy: 60, txy: 40 })
+const P85 = principal({ sx: 8000, sy: 4000, txy: 3000 })
+const P2024 = principal({ sx: 5, sy: 10, txy: 5 })
 
 const kN = { F: 'kN', L: 'm' }
 const lb = { F: 'lb', L: 'ft' }
@@ -202,6 +225,69 @@ const defs: Record<string, Def> = {
     panels: ['load', 'bmd', 'defl'],
     deflScale: { factor: 1000, unit: 'mm' },
   }),
+
+  /* ---- Unit 2: compound stress and strain ---- */
+  'stress-element-2d': book('fig-8-8', 'Plane stress element', 'u2-stress-at-point', 'Pytel Fig. 8.8', 'Biaxial (plane) state of stress; stress components shown acting in their positive directions.'),
+  'stress-3d': book('fig-8-9', 'Triaxial stress element', 'u2-stress-at-point', 'Pytel Fig. 8.9', 'Triaxial state of stress; stress components shown acting in their positive directions.'),
+  'stress-transform': book('fig-8-10', 'Transforming plane stress', 'u2-plane-stress', 'Pytel Fig. 8.10', 'Transforming the state of stress from the xy-planes to the x′y′-planes: original element, rotated element, wedge and its free-body diagram.'),
+  'mohr-construction': book('fig-8-13', 'Constructing Mohr’s circle', 'u2-plane-stress', 'Pytel Fig. 8.13', 'Construction of Mohr’s circle from the given stress components.'),
+  'mohr-shear-convention': book('fig-8-14', 'Mohr’s circle shear convention', 'u2-plane-stress', 'Pytel Fig. 8.14', 'Convention for plotting shear stress on Mohr’s circle: clockwise moment up, counterclockwise down.'),
+  'mohr-use': book('fig-8-15', 'Using Mohr’s circle', 'u2-plane-stress', 'Pytel Fig. 8.15', 'Using Mohr’s circle to transform stress components from the xy-axes to the x′y′-axes.'),
+  'mohr-triaxial': book('fig-8-19', 'Mohr’s circles for triaxial stress', 'u2-plane-stress', 'Pytel Fig. 8.19', 'Three principal stresses and the three Mohr’s circles; the largest gives the absolute maximum shear stress.'),
+  'rosette-45': book('fig-8-24', '45° strain rosette', 'u2-strain-hooke', 'Pytel Fig. 8.24', '45° strain rosette: gauges a, b, c at 0°, 45° and 90°.'),
+  'rosette-60': book('fig-8-25', '60° strain rosette', 'u2-strain-hooke', 'Pytel Fig. 8.25', '60° strain rosette: gauges a, b, c at 0°, 60° and 120°.'),
+  'triaxial-hooke': book('fig-2-10', 'Triaxial loading', 'u2-strain-hooke', 'Pytel Fig. 2.10', 'Stresses acting on a material element in triaxial loading.'),
+  'shear-deform': book('fig-2-11', 'Shear deformation', 'u2-strain-hooke', 'Pytel Fig. 2.11', 'Deformation of a material element caused by shear stress.'),
+  'mohr-failure': book('fig-12-11', 'Mohr’s failure criterion', 'u2-failure', 'Pytel Fig. 12.11', 'Mohr’s failure envelope from the uniaxial tension and compression circles, refined with the torsion circle.'),
+  'mohr-sp84': mohr('Mohr’s circle, SP 8.4', 'u2-plane-stress', 'Mohr’s circle for σx = 30, σy = 60, τxy = 40 MPa with the x′y′ diameter for θ = 30° (Pytel Sample Problem 8.4; Nov 2018 Q4 a).', { s: { sx: 30, sy: 60, txy: 40 }, unit: 'MPa', rotate: 30 }),
+  'el-sp84': elements('Elements, SP 8.4', 'u2-plane-stress', 'The given element, the element at 30° and the principal element (Pytel Sample Problem 8.4).', { sx: 30, sy: 60, txy: 40 }, 'MPa', [
+    { deg: 0, title: 'given' },
+    { deg: 30, title: 'at 30°' },
+    { deg: P84.theta1, title: `principal, ${fmt1(P84.theta1)}°` },
+  ]),
+  'mohr-sp85': mohr('Mohr’s circle, SP 8.5', 'u2-plane-stress', 'Mohr’s circle for σx = 8000, σy = 4000, τxy = 3000 psi (Pytel Sample Problem 8.5).', { s: { sx: 8000, sy: 4000, txy: 3000 }, unit: 'psi' }),
+  'el-sp85': elements('Principal element, SP 8.5', 'u2-plane-stress', 'The given element and the principal element at 28.2° (Pytel Sample Problem 8.5).', { sx: 8000, sy: 4000, txy: 3000 }, 'psi', [
+    { deg: 0, title: 'given' },
+    { deg: P85.theta1, title: `principal, ${fmt1(P85.theta1)}°` },
+  ]),
+  'mohr-sp87': mohr('Mohr’s circle, SP 8.7', 'u2-plane-stress', 'Mohr’s circle for σx = 40, σy = 20, τxy = 16 MPa with the diameter for an element at 50° (Pytel Sample Problem 8.7).', { s: { sx: 40, sy: 20, txy: 16 }, unit: 'MPa', rotate: 50 }),
+  'el-sp87': elements('Elements, SP 8.7', 'u2-plane-stress', 'The given element, the principal element at 29.0° and the element at 50° (Pytel Sample Problem 8.7).', { sx: 40, sy: 20, txy: 16 }, 'MPa', [
+    { deg: 0, title: 'given' },
+    { deg: 29.0, title: 'principal, 29.0°' },
+    { deg: 50, title: 'at 50°' },
+  ]),
+  'mohr-sp88': mohr('Three Mohr’s circles, SP 8.8', 'u2-plane-stress', 'Plane stress σ₁ = 50, σ₂ = 20 ksi (σ₃ = 0): in-plane τmax = 15 ksi, absolute τmax = 25 ksi (Pytel Sample Problem 8.8).', { s: { sx: 50, sy: 20, txy: 0 }, unit: 'ksi', threeD: true }),
+  'mohr-q2019': mohr('Mohr’s circle, Nov 2019 Q3 a', 'u2-plane-stress', 'Mohr’s circle for σx = 50, σy = 100, τxy = 25 MPa with the plane at 30° (Nov 2019 Q3 a).', { s: { sx: 50, sy: 100, txy: 25 }, unit: 'MPa', rotate: 30 }),
+  'el-q2019': elements('Elements, Nov 2019 Q3 a', 'u2-plane-stress', 'The given element, the element at 30° and the principal element at 67.5° (Nov 2019 Q3 a).', { sx: 50, sy: 100, txy: 25 }, 'MPa', [
+    { deg: 0, title: 'given' },
+    { deg: 30, title: 'at 30°' },
+    { deg: 67.5, title: 'principal, 67.5°' },
+  ]),
+  'mohr-q2024': mohr('Mohr’s circle, Nov 2024 Q3 b', 'u2-plane-stress', 'Mohr’s circle for σx = 5, σy = 10, τxy = 5 MPa (Nov 2024 Q3 b).', { s: { sx: 5, sy: 10, txy: 5 }, unit: 'MPa' }),
+  'el-q2024': elements('Elements, Nov 2024 Q3 b', 'u2-plane-stress', 'The given element, the principal element at 58.3° and the maximum-shear element at 13.3° (Nov 2024 Q3 b).', { sx: 5, sy: 10, txy: 5 }, 'MPa', [
+    { deg: 0, title: 'given' },
+    { deg: P2024.theta1, title: `principal, ${fmt1(P2024.theta1)}°` },
+    { deg: P2024.thetaS, title: `max shear, ${fmt1(P2024.thetaS)}°` },
+  ]),
+  'mohr-torsion': mohr('Mohr’s circle of pure shear', 'u2-plane-stress', 'Surface of a shaft in torsion: pure shear τ = 6.37 MPa, circle centred at the origin, σ₁,₂ = ±6.37 MPa (Nov 2024 Q4 a).', { s: { sx: 0, sy: 0, txy: 6.37 }, unit: 'MPa' }),
+  'el-torsion': elements('Pure shear and its principal element', 'u2-plane-stress', 'Pure shear on the shaft surface and the principal element at 45°: tension along one diagonal, compression along the other (Nov 2024 Q4 a).', { sx: 0, sy: 0, txy: 6.37 }, 'MPa', [
+    { deg: 0, title: 'surface element' },
+    { deg: 45, title: 'principal, 45°' },
+  ]),
+  'el-weld': elements('Stresses on the weld', 'u2-stress-at-point', 'Bar stress 8 MPa; the element aligned with the weld normal (30° to the axis) carries σ = 6.0 MPa and τ = 3.46 MPa (Nov 2022 Q4 a).', { sx: 8, sy: 0, txy: 0 }, 'MPa', [
+    { deg: 0, title: 'bar axis' },
+    { deg: 30, title: 'weld normal, 30°' },
+  ]),
+  'mohr-q6b': mohr('Mohr’s circle of the xy-stresses', 'u2-strain-hooke', 'σx = 100, σy = 200, τxy = 150 MPa: in-plane principal stresses 308.1 and −8.1 MPa; σz = 300 MPa (Nov 2018 Q6 b).', { s: { sx: 100, sy: 200, txy: 150 }, unit: 'MPa' }),
+  'mohr-sp812': mohr('Mohr’s circle for strain, SP 8.12', 'u2-strain-hooke', 'εx = 800, εy = 200, γxy = −600 (×10⁻⁶): principal strains 924.3 and 75.7; diameter for axes at 60° (Pytel Sample Problem 8.12).', { s: { sx: 800, sy: 200, txy: -300 }, unit: '×10⁻⁶', rotate: 60, axes: { s: 'ε', t: 'γ/2' } }),
+  'mohr-sp814': mohr('Mohr’s circle for strain, SP 8.14', 'u2-strain-hooke', '45° rosette: εx = 100, εy = −200, γxy/2 = 350 (×10⁻⁶) (Pytel Sample Problem 8.14).', { s: { sx: 100, sy: -200, txy: 350 }, unit: '×10⁻⁶', axes: { s: 'ε', t: 'γ/2' } }),
+  'failure-envelopes': envelope('Failure envelopes', 'u2-failure', 'Plane-stress failure envelopes in σ₁/σY–σ₂/σY: Rankine square, Tresca hexagon, von Mises ellipse; pure shear marked.', [{ a: 0.577, b: -0.577, name: 'pure shear (von Mises limit)' }]),
+  'failure-sp127': envelope('Limiting torque states', 'u2-failure', '90 mm bar with M = 2.21 kN·m: the state at the Tresca limit (T = 1.82 kN·m) and at the von Mises limit (T = 2.10 kN·m), σY = 40 MPa (Nov 2018 Q5 b).', [
+    { a: 35.44 / 40, b: -4.56 / 40, name: 'Tresca limit' },
+    { a: 36.74 / 40, b: -5.86 / 40, name: 'von Mises limit' },
+  ]),
+  'failure-khurmi314': envelope('Shaft state at d = 92.6 mm', 'u2-failure', 'Principal stresses 128 and −32 MPa at d = 92.6 mm, σt = 160 MPa: on the Tresca hexagon, inside the von Mises ellipse (Khurmi Ex 31.4).', [{ a: 0.8, b: -0.2, name: 'd = 92.6 mm' }]),
+  'failure-khurmi318': envelope('Thrust plus torsion', 'u2-failure', 'Principal stresses 30 and −120 MPa against σY = 300 MPa: Tresca F.O.S. 2.0, von Mises 2.18 (Khurmi Ex 31.8, corrected).', [{ a: 0.1, b: -0.4, name: '(30, −120) MPa' }]),
 
   /* ---- Unit 4: torsion ---- */
   'torsion-deform': book('fig-3-1', 'Deformation of a shaft in torsion', 'u4-circular-shafts', 'Pytel Fig. 3.1', 'The straight line AB on the shaft becomes the helix AB′ as the free end rotates through θ.'),
