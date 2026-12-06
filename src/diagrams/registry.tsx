@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react'
 import { BookFigure } from './book'
 import { BeamDiagram, type BeamDiagramProps } from './BeamDiagram'
+import { SectionDiagram, type SectionDiagramProps } from './SectionDiagram'
+import { shapes } from '../lib/section'
 import type { DiagramMeta } from '../content/types'
 
 export interface DiagramEntry {
@@ -18,6 +20,11 @@ function book(file: string, title: string, topicId: string, bookFigure: string, 
 /** A beam drawn and solved by the beam solver (load, SFD, BMD and, with EI, deflection). */
 function beam(title: string, topicId: string, caption: string, props: Omit<BeamDiagramProps, 'label'>): Def {
   return { title, topicId, kind: 'computed', caption, Render: () => <BeamDiagram {...props} label={caption} /> }
+}
+
+/** A cross-section with its bending and/or shear stress profiles, computed by the section solver. */
+function section(title: string, topicId: string, caption: string, props: Omit<SectionDiagramProps, 'label'>): Def {
+  return { title, topicId, kind: 'computed', caption, Render: () => <SectionDiagram {...props} label={caption} /> }
 }
 
 const kN = { F: 'kN', L: 'm' }
@@ -61,6 +68,62 @@ const defs: Record<string, Def> = {
     spec: { length: 2, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'udl', x1: 0, x2: 2, w: 3 }, { kind: 'point', x: 2, P: 5 }] },
     units: kN,
     points: [{ x: 0, name: 'A' }, { x: 2, name: 'B' }],
+  }),
+
+  /* ---- Unit 3: bending and shear stress ---- */
+  'bending-element': book('fig-5-2', 'Deformation of a beam slice in bending', 'u3-bending-stress', 'Pytel Fig. 5.2', 'A beam slice before and after bending: rotation dθ about the neutral axis, radius of curvature ρ.'),
+  'section-moduli': book('fig-5-4', 'Section moduli of simple shapes', 'u3-bending-stress', 'Pytel Fig. 5.4', 'Section moduli of a rectangle, solid circle, tube and triangle.'),
+  'beam-sp51': beam('SS beam with UDL and point load', 'u3-bending-stress', 'Simply supported beam, 3 m, with 6 kN/m and 15 kN at D (Pytel Sample Problem 5.1).', {
+    spec: { length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'udl', x1: 0, x2: 3, w: 6 }, { kind: 'point', x: 2, P: 15 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 0.8, name: 'B' }, { x: 2, name: 'D' }, { x: 3, name: 'E' }],
+  }),
+  'beam-sp52': beam('Overhanging beam for the T-section', 'u3-bending-stress', 'Beam on supports at A and B with 400 lb/ft on AB and 1000 lb at the overhang end D (Pytel Sample Problem 5.2).', {
+    spec: { length: 14, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 10 }], loads: [{ kind: 'udl', x1: 0, x2: 10, w: 400 }, { kind: 'point', x: 14, P: 1000 }] },
+    units: lb,
+    points: [{ x: 0, name: 'A' }, { x: 10, name: 'B' }, { x: 14, name: 'D' }],
+  }),
+  'sec-sp51-d': section('Bending stress on a rectangular section', 'u3-bending-stress', 'Rectangle 120 × 200 mm under M = 16 kN·m: ±20 MPa at the faces.', {
+    rects: shapes.rect(120, 200),
+    M: 16,
+  }),
+  'sec-sp51-b': section('Bending stress at a given point', 'u3-bending-stress', 'Rectangle 120 × 200 mm under M = 9.28 kN·m, with the level 25 mm below the top marked.', {
+    rects: shapes.rect(120, 200),
+    M: 9.28,
+    mark: { level: 175, name: '25 mm below top' },
+  }),
+  'sec-sp52-pos': section('T-section, sagging moment', 'u3-bending-stress', 'T-section (6 × 0.8 in flange, 0.8 × 8 in web) under M = +3200 lb·ft.', {
+    rects: shapes.tee(6, 0.8, 0.8, 8),
+    L: 'in',
+    M: 3200,
+    mFactor: 12,
+    stressUnit: 'psi',
+  }),
+  'sec-sp52-neg': section('T-section, hogging moment', 'u3-bending-stress', 'T-section (6 × 0.8 in flange, 0.8 × 8 in web) under M = −4000 lb·ft.', {
+    rects: shapes.tee(6, 0.8, 0.8, 8),
+    L: 'in',
+    M: -4000,
+    mFactor: 12,
+    stressUnit: 'psi',
+  }),
+  'sec-sp56': section('Shear stress in a glued rectangular beam', 'u3-bending-stress', 'Rectangle 160 × 240 mm (three glued planks) with V = 24 kN; the upper glue line is marked (Pytel Sample Problem 5.6).', {
+    rects: shapes.rect(160, 240),
+    V: 24,
+    mark: { level: 160, name: 'glue' },
+  }),
+  'sec-i-q': section('I-section: bending and shear stress', 'u3-bending-stress', 'I-section, flanges 120 × 20 mm, web 160 × 10 mm, with M = 40 kN·m and V = 50 kN.', {
+    rects: shapes.eye(120, 20, 10, 160),
+    M: 40,
+    V: 50,
+    mark: { level: 180, name: 'junction' },
+  }),
+  'sec-channel-q': section('Channel section, opening downward', 'u3-bending-stress', 'Channel: 150 × 15 mm top plate on two 10 × 100 mm legs, under a sagging moment of 6 kN·m.', {
+    rects: [
+      { b: 10, h: 100, y: 0, x: -70 },
+      { b: 10, h: 100, y: 0, x: 70 },
+      { b: 150, h: 15, y: 100 },
+    ],
+    M: 6,
   }),
 
   /* ---- Unit 1 ---- */

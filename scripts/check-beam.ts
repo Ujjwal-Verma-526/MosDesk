@@ -1,7 +1,9 @@
 /**
- * Checks the beam solver against closed-form results. Run: npm run check-beam
+ * Checks the beam and cross-section solvers against closed-form results and Pytel's
+ * printed answers. Run: npm run check-beam
  */
-import { solveBeam } from '../src/lib/beam'
+import { solveBeam, valueAt } from '../src/lib/beam'
+import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
 
 // Node global, declared here so the script needs no @types/node.
 declare const process: { exitCode?: number }
@@ -78,7 +80,24 @@ function near(name: string, got: number, want: number, tol = 1e-3) {
   near('overhang R_B', r.reactions[1].R, 1.5 * P)
   near('overhang M_B', r.minM.M, -2 * P)
 }
+// 9. Pytel SP 5.1: 3 m SS beam, 6 kN/m over the span, 15 kN at 2 m -> R 14/19 kN, M_B 9.28, M_D 16
+{
+  const r = solveBeam({ length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'udl', x1: 0, x2: 3, w: 6 }, { kind: 'point', x: 2, P: 15 }] })
+  near('SP5.1 R_A', r.reactions[0].R, 14)
+  near('SP5.1 M_B', valueAt(r.xs, r.M, 0.8), 9.28)
+  near('SP5.1 Mmax', r.maxM.M, 16)
+}
+// 10. sections: rectangle bh³/12; Pytel SP 5.2 T (ȳ 5.886 in, I 87.49 in⁴); SP 5.6 glue 833 kPa, NA 938 kPa
+{
+  near('rect I', sectionProps(shapes.rect(120, 200)).I, 80e6)
+  const tee = sectionProps(shapes.tee(6, 0.8, 0.8, 8))
+  near('SP5.2 ybar', tee.ybar, 5.886)
+  near('SP5.2 I', tee.I, 87.49)
+  const glued = shapes.rect(160, 240)
+  near('SP5.6 tau glue (MPa)', shearStressAt(glued, 24e3, 160), 0.8333)
+  near('SP5.6 tau NA (MPa)', shearStressAt(glued, 24e3, 120), 0.9375)
+}
 if (failures) {
   console.error(`\n${failures} check(s) failed`)
   process.exitCode = 1
-} else console.log('\nbeam solver OK')
+} else console.log('\nbeam and section solvers OK')
