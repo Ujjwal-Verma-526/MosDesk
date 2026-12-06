@@ -82,8 +82,7 @@ This is why we may replace loads by their resultants, ignore small holes and gro
 
 ![Stresses on an inclined section: (a) the cut a-a at angle theta, with area A/cos theta; (b) free-body diagram with P resolved into P cos theta and P sin theta; (c) the resulting stresses sigma and tau (Pytel Fig. 1.9).](diagram:inclined-plane)
 
-$$\sigma_\theta=\frac{P\cos\theta}{A/\cos\theta}=\frac{P}{A}\cos^2\theta,\qquad
-\tau_\theta=\frac{P\sin\theta}{A/\cos\theta}=\frac{P}{2A}\sin 2\theta$$
+$$\sigma_\theta=\frac{P\cos\theta}{A/\cos\theta}=\frac{P}{A}\cos^2\theta,\qquad \tau_\theta=\frac{P\sin\theta}{A/\cos\theta}=\frac{P}{2A}\sin 2\theta$$
 
 - The **maximum normal stress** is $P/A$, on the cross section ($\theta=0$), where $\tau=0$.
 - The **maximum shear stress** is $P/2A$, on planes at $\theta=45^\circ$.
