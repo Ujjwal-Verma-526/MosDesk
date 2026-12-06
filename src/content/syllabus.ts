@@ -10,7 +10,6 @@ import type { Unit } from './types'
  * The syllabus itself lists Gere & Timoshenko, Popov, Hibbeler, Fenner and Sadhu Singh as reference books.
  * Page numbers are PRINTED page numbers: printed = PDF page − 18 (Chapter 1 starts on PDF page 19).
  *
- * The syllabus copy highlights part of Units 1, 2 and 3 (see HIGHLIGHTED_ON_SYLLABUS below).
  */
 export const UNITS: Unit[] = [
   {
@@ -80,16 +79,6 @@ export const UNITS: Unit[] = [
     refs: [{ chapter: 8, section: '§8.2', pages: '278–283' }],
   },
 ]
-
-/**
- * What the student highlighted on their copy of the syllabus (the screenshot shows yellow marks).
- * Recorded as plain text so topics can be flagged `highlighted` later; it is a reading of the image.
- */
-export const HIGHLIGHTED_ON_SYLLABUS: Record<string, string> = {
-  u1: 'From “Concept of stress and strain” to “stress produced”, and the compound-bars / temperature / pre-strain / strain-energy lines',
-  u2: 'From “principal stresses and principal planes” to “Theories of failure”',
-  u3: '“Shear force and Bending moment diagrams”, and items (b) and (c) of the slope and deflection list',
-}
 
 export const TOTAL_HOURS = UNITS.reduce((s, u) => s + u.hours, 0)
 

@@ -1,11 +1,8 @@
 import { TOPICS, UNITS, getTopic, topicsOfUnit } from '../content'
 import { topicFrequencies } from '../content/papers/analysis'
 
-/**
- * PLACEHOLDER: the ME-201 exam date is not known yet. Set EXAM_START to the real start time;
- * the planning deadline is half an hour before it. (Industrial Desk used 6 Dec 2026, 10:00.)
- */
-export const EXAM_START = new Date(2026, 11, 10, 10, 0)
+/** The ME-201 end-term exam: 9 Dec 2026, 10:00. The planning deadline is half an hour before it. */
+export const EXAM_START = new Date(2026, 11, 9, 10, 0)
 export const DEADLINE = new Date(EXAM_START.getTime() - 30 * 60_000)
 
 const fmt = (d: Date) =>
