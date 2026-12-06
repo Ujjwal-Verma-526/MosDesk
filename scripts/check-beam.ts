@@ -6,6 +6,7 @@ import { solveBeam, valueAt } from '../src/lib/beam'
 import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
 import { solveShaft } from '../src/lib/shaft'
 import { absMaxShear, equivalentStresses, hookeStrain, principal, transform } from '../src/lib/mohr'
+import { hollowDisc, lame, shrinkFit, solidDisc, thickStrains, thinCylinder, uniformStrengthThickness } from '../src/lib/cylinder'
 import { euler, helicalSpring, modeShape, rankine, semiEllipticLeaf, seriesStiffness, spiralSpring } from '../src/lib/column'
 
 // Node global, declared here so the script needs no @types/node.
@@ -189,7 +190,26 @@ function near(name: string, got: number, want: number, tol = 1e-3) {
   near('mode fixed-pinned v(0)', modeShape('fixed-pinned', 0) + 1, 1, 1e-9)
   near('mode fixed-pinned v(1)', modeShape('fixed-pinned', 1) + 1, 1, 1e-9)
 }
+{
+  // Unit 6: cylinders and discs (N, mm, MPa; discs in SI)
+  const k241 = lame(200, 300, 8)
+  near('Khurmi 24.1 hoop inner', k241.hoop(200), 20.8)
+  near('Khurmi 24.1 hoop outer', k241.hoop(300), 12.8)
+  near('notes thick pipe hoop inner', lame(200, 300, 12).hoop(200), 31.2)
+  near('notes thick pipe a', lame(200, 300, 12).a, 9.6)
+  near('Khurmi 24.1 inner pressure', k241.pressure(200), 8)
+  near('Khurmi 24.4 shrink difference', shrinkFit({ ri: 75, rj: 125, ro: 150, pj: 28, E: 200e3 }).difference, 0.1342, 2e-3)
+  near('Pytel SP8.1 hoop (psi)', thinCylinder({ p: 125, d: 48, t: 0.25 }).hoop, 12000)
+  const L18 = lame(750, 1000, 5)
+  near('2018 Q4b hoop strain at ri', thickStrains(L18, 750, 200e3, 0.3).hoop * 1e6, 87.14, 2e-3)
+  const rho = 7700
+  const w = (10000 * 2 * Math.PI) / 60
+  near('Ryder 16 Ex 1 hoop max', hollowDisc({ rho, omega: w, nu: 0.3, R1: 0.025, R2: 0.125 }).hoopMax / 1e6, 110, 5e-3)
+  near('Ryder 16 Ex 1 hoop at R1 = hoopMax', hollowDisc({ rho, omega: w, nu: 0.3, R1: 0.025, R2: 0.125 }).hoop(0.025) / 1e6, hollowDisc({ rho, omega: w, nu: 0.3, R1: 0.025, R2: 0.125 }).hoopMax / 1e6)
+  near('solid disc: radial = hoop at centre', solidDisc({ rho, omega: w, nu: 0.3, R: 0.125 }).radial(0), solidDisc({ rho, omega: w, nu: 0.3, R: 0.125 }).hoop(0))
+  near('Ryder 16 Ex 2 thickness at shaft', 9.5 / uniformStrengthThickness(1, rho, w, 200e6, 0.3) * uniformStrengthThickness(1, rho, w, 200e6, 0.025), 63, 1e-2)
+}
 if (failures) {
   console.error(`\n${failures} check(s) failed`)
   process.exitCode = 1
-} else console.log('\nbeam, section, shaft, stress-transformation and column/spring solvers OK')
+} else console.log('\nbeam, section, shaft, stress-transformation and column/spring and cylinder/disc solvers OK')
