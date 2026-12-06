@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import { TOPICS, UNITS, topicsOfUnit } from '../content'
 import { setTheme, storageError, useStore } from '../lib/store'
-import { FlowGlyph, LOOP, StatusGlyph } from './ui'
+import { FlowGlyph, StatusGlyph } from './ui'
 import { SearchPalette } from './SearchPalette'
 
 const NAV = [
@@ -217,16 +217,26 @@ function OverallProgress() {
   )
 }
 
+/** Logo: a simply supported beam bending under a point load (the core picture of mechanics of solids). */
+function BeamMark({ size }: { size: number }) {
+  const ink = '#e0803a'
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden>
+      <path d="M12 2.5V9.2" stroke={ink} strokeWidth={1.7} strokeLinecap="round" />
+      <path d="M9.6 7.2L12 10L14.4 7.2" fill="none" stroke={ink} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3.5 11.5Q12 20 20.5 11.5" fill="none" stroke={ink} strokeWidth={1.9} strokeLinecap="round" />
+      <path d="M3.5 12.4L1.4 16.8H5.6ZM20.5 12.4L18.4 16.8H22.6Z" fill="none" stroke={ink} strokeWidth={1.4} strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 function Sidebar({ onNavigate, onSearch, showToggle = false }: { onNavigate: () => void; onSearch: () => void; showToggle?: boolean }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-start gap-1 pb-5 pt-1">
         <Link to="/" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-2.5 px-3">
           <span className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0d1517] ring-1 ring-white/10">
-            <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden className="gear-spin">
-              <path d={LOOP} fill="none" stroke="#e0803a" strokeWidth={1.6} strokeLinejoin="round" />
-              <circle cx={12} cy={12} r={3.2} fill="none" stroke="#e0803a" strokeWidth={1.6} />
-            </svg>
+            <BeamMark size={24} />
           </span>
           <span className="min-w-0">
             <span className="block text-[15px] font-semibold leading-tight tracking-[-0.01em] text-ink">Solids Desk</span>
@@ -325,7 +335,9 @@ export function Layout({ children }: { children: ReactNode }) {
           <Menu size={18} />
         </button>
         <Link to="/" className="flex items-center gap-2 font-semibold text-ink">
-          <FlowGlyph progress={1} tone="heat" size={20} />
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0d1517] ring-1 ring-white/10">
+            <BeamMark size={18} />
+          </span>
           Solids Desk
         </Link>
         <button onClick={() => setSearch(true)} className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-sunken" aria-label="Search">
