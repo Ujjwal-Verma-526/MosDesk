@@ -99,6 +99,23 @@ $$\sigma'=\frac{P}{A}\sin^2\theta,\qquad \tau'=-\frac{P}{2A}\sin 2\theta=-\tau$$
 > This is the simplest case of stress transformation. In Unit 2 the same idea gives principal stresses, Mohr’s circle and the failure theories. A brittle material loaded in tension can fail on the 45° plane because shear, not tension, is what limits it.`,
       },
     ],
+    derivations: [
+      {
+        id: 'd-u1-inclined',
+        title: 'Stresses on an inclined plane of an axially loaded bar',
+        goal: md`Show that on a plane at angle $\theta$ to the cross-section, $\sigma_\theta=\dfrac{P}{A}\cos^2\theta$ and $\tau_\theta=\dfrac{P}{2A}\sin2\theta$.`,
+        assumptions: ['Prismatic bar, axial load P, away from the ends (Saint-Venant)', 'Stress uniform on the cut plane'],
+        steps: [
+          { math: String.raw`A_\theta=\frac{A}{\cos\theta}`, why: md`The cut at angle $\theta$ to the cross-section is longer, so its area is larger (Pytel Fig. 1.9).` },
+          { math: String.raw`P_n=P\cos\theta,\qquad P_t=P\sin\theta`, why: md`Resolve $P$ normal and tangential to the cut plane (free body of one part).` },
+          { math: String.raw`\sigma_\theta=\frac{P\cos\theta}{A/\cos\theta}=\frac{P}{A}\cos^2\theta`, why: md`Normal stress = normal force over inclined area.` },
+          { math: String.raw`\tau_\theta=\frac{P\sin\theta}{A/\cos\theta}=\frac{P}{A}\sin\theta\cos\theta=\frac{P}{2A}\sin2\theta`, why: md`Shear stress = tangential force over inclined area; $\sin2\theta=2\sin\theta\cos\theta$.` },
+          { math: String.raw`\sigma_{max}=\frac{P}{A}\ (\theta=0),\qquad \tau_{max}=\frac{P}{2A}\ (\theta=45^\circ)`, why: 'Differentiate: the largest shear stress is half the axial stress, on 45° planes.' },
+        ],
+        result: String.raw`\sigma_\theta=\dfrac{P}{A}\cos^2\theta,\qquad \tau_\theta=\dfrac{P}{2A}\sin2\theta`,
+        ref: { chapter: 1, section: '§1.6', pages: '20–24' },
+      },
+    ],
     keyPoints: [
       'Stress = internal force per unit area: σ = dP/dA (normal), τ = dV/dA (shear). Uniform case σ = P/A, τ = V/A.',
       'The internal force on a cut section resolves into P (normal), V (shear), T (torque) and M (bending moment).',
@@ -331,6 +348,23 @@ $n$ is the **impact factor**; it multiplies the static deflection, force and str
 Ductile materials have far more toughness, which is why they are chosen for shock loads.
 
 ![The areas equal to the modulus of resilience Ur and toughness Ut (Pytel Fig. 12.8).](diagram:resilience)`,
+      },
+    ],
+    derivations: [
+      {
+        id: 'd-u1-impact',
+        title: 'Impact factor for a falling weight on a bar (stress and deflection)',
+        goal: md`A weight $W$ falls through $h$ onto a collar at the end of a vertical bar. Show $\sigma_{max}=\sigma_s\left[1+\sqrt{1+\dfrac{2h}{\delta_s}}\right]$, and $2\sigma_s$ for a suddenly applied load.`,
+        assumptions: ['Elastic bar, no rebound, no energy lost to the collar or air', 'Bar mass negligible'],
+        steps: [
+          { math: String.raw`W(h+\delta)=\tfrac12P\delta=\frac{\sigma^2}{2E}AL,\qquad \delta=\frac{\sigma L}{E}`, why: 'At maximum extension the speed is zero: lost potential energy equals strain energy.' },
+          { math: String.raw`\frac{AL}{2E}\sigma^2-\frac{WL}{E}\sigma-Wh=0`, why: md`Substitute $\delta$: a quadratic in $\sigma$.` },
+          { math: String.raw`\sigma=\frac{W}{A}\left[1+\sqrt{1+\frac{2hEA}{WL}}\right]`, why: 'Take the positive root.' },
+          { math: String.raw`\sigma_s=\frac{W}{A},\ \ \delta_s=\frac{WL}{EA}\ \Rightarrow\ \sigma=\sigma_s\left[1+\sqrt{1+\frac{2h}{\delta_s}}\right]`, why: 'Write it with the static stress and static stretch.' },
+          { math: String.raw`h=0:\ \ \sigma=2\sigma_s`, why: 'A suddenly applied load doubles the stress.' },
+        ],
+        result: String.raw`n=1+\sqrt{1+\dfrac{2h}{\delta_s}},\qquad \sigma_{max}=n\sigma_s,\ \ \delta_{max}=n\delta_s`,
+        ref: { chapter: 12, section: '§12.3b', pages: '438' },
       },
     ],
     keyPoints: [

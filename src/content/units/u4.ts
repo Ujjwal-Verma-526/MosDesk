@@ -113,6 +113,23 @@ $$U_{solid}=\frac{\tau_{max}^2}{4G}\times V,\qquad U_{hollow}=\frac{\tau_{max}^2
 where $V$ is the volume of the shaft. A solid shaft stores only half the energy it would if the whole volume were at $\tau_{max}$.`,
       },
     ],
+    derivations: [
+      {
+        id: 'd-u4-torsion',
+        title: 'Torsion formula T/J = τ/r = Gθ/L for a circular shaft',
+        goal: md`Show that $\dfrac{T}{J}=\dfrac{\tau}{\rho}=\dfrac{G\theta}{L}$.`,
+        assumptions: ['Circular section; sections stay plane and radii stay straight', 'No change in length; linear-elastic, homogeneous', 'Constant torque'],
+        steps: [
+          { math: String.raw`\rho\,d\theta=\gamma\,dx\ \Rightarrow\ \gamma=\rho\frac{d\theta}{dx}`, why: md`In a slice $dx$ the faces rotate by $d\theta$; a line at radius $\rho$ tilts by $\gamma$ (Pytel Fig. 3.2).` },
+          { math: String.raw`\tau=G\gamma=G\rho\frac{d\theta}{dx}`, why: 'Hooke’s law in shear: τ is linear in ρ, zero at the centre.' },
+          { math: String.raw`T=\int_A\rho\,\tau\,dA=G\frac{d\theta}{dx}\int_A\rho^2dA=G\frac{d\theta}{dx}J`, why: 'The shear stresses must add up to the torque.' },
+          { math: String.raw`\frac{d\theta}{dx}=\frac{T}{GJ}\ \Rightarrow\ \theta=\frac{TL}{GJ}`, why: 'Constant T, G and J along the length.' },
+          { math: String.raw`\frac{T}{J}=\frac{\tau}{\rho}=\frac{G\theta}{L},\qquad \tau_{max}=\frac{Tr}{J}=\frac{16T}{\pi d^3}`, why: md`Combine; for a solid shaft $J=\pi d^4/32$.` },
+        ],
+        result: String.raw`\dfrac{T}{J}=\dfrac{\tau}{\rho}=\dfrac{G\theta}{L}`,
+        ref: { chapter: 3, section: '§3.2', pages: '76–82' },
+      },
+    ],
     keyPoints: [
       'Assumptions: plane sections remain plane, radii stay straight, no axial strain, linear-elastic homogeneous material.',
       'T/J = τ/r = Gθ/L. τ is linear in ρ, largest at the surface.',

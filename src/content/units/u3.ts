@@ -198,6 +198,23 @@ where $Q$ is the first moment, about the neutral axis, of the area $A'$ above th
 The web of an I-section carries almost all of the shear force, while the flanges carry most of the bending moment.`,
       },
     ],
+    derivations: [
+      {
+        id: 'd-u3-bending',
+        title: 'Bending formula M/I = σ/y = E/R (theory of simple bending)',
+        goal: md`Show that $\dfrac{M}{I}=\dfrac{\sigma}{y}=\dfrac{E}{R}$.`,
+        assumptions: ['Pure bending of a straight beam with a plane of symmetry', 'Plane sections stay plane and normal to the axis', 'Linear-elastic, homogeneous; same $E$ in tension and compression'],
+        steps: [
+          { math: String.raw`\varepsilon=\frac{(R+y)d\theta-R\,d\theta}{R\,d\theta}=\frac{y}{R}`, why: md`A fibre at distance $y$ from the neutral surface stretches in proportion to $y$ (Pytel Fig. 5.2).` },
+          { math: String.raw`\sigma=E\varepsilon=\frac{E}{R}\,y`, why: 'Hooke’s law: stress is linear in y.' },
+          { math: String.raw`\int_A\sigma\,dA=\frac{E}{R}\int_Ay\,dA=0`, why: 'No axial force in pure bending, so the neutral axis passes through the centroid.' },
+          { math: String.raw`M=\int_A\sigma\,y\,dA=\frac{E}{R}\int_Ay^2\,dA=\frac{EI}{R}`, why: 'The stresses must balance the bending moment.' },
+          { math: String.raw`\frac{M}{I}=\frac{\sigma}{y}=\frac{E}{R},\qquad \sigma_{max}=\frac{Mc}{I}=\frac{M}{S}`, why: 'Combine; the largest stress is at the outer fibre, y = c.' },
+        ],
+        result: String.raw`\dfrac{M}{I}=\dfrac{\sigma}{y}=\dfrac{E}{R}`,
+        ref: { chapter: 5, section: '§5.2', pages: '139–145' },
+      },
+    ],
     keyPoints: [
       'Assumptions: plane sections remain plane, Hooke’s law, same E in tension and compression, loads in a plane of symmetry, initially straight beam.',
       'M/I = σ/y = E/R. The stress is linear in y; the neutral axis passes through the centroid.',
@@ -298,6 +315,24 @@ lets one expression hold over the whole beam. Write $M$ for the **right-most** s
 These come straight from double integration; by **superposition** the deflections from several loads add (Pytel §6.5).
 
 ![Simply supported beam, 6 m, 20 kN/m, EI = 20 000 kN·m²: midspan deflection 5wL⁴/384EI = 16.9 mm (computed).](diagram:beam-q-udl-defl)`,
+      },
+    ],
+    derivations: [
+      {
+        id: 'd-u3-cantilever-udl',
+        title: 'Deflection of a cantilever with a uniformly distributed load (double integration)',
+        goal: md`A cantilever of length $L$ carries $w$ per unit length. Find the elastic curve, and the slope and deflection at the free end.`,
+        assumptions: ['Small deflections, $EI$ constant', md`$x$ from the built-in end A, $v$ positive upward`],
+        steps: [
+          { math: String.raw`M=-\frac{w(L-x)^2}{2}`, why: 'Moment of the load to the right of the section (hogging, so negative).' },
+          { math: String.raw`EI\,v''=M`, why: 'Differential equation of the elastic curve.' },
+          { math: String.raw`EI\,v'=\frac{w(L-x)^3}{6}+C_1,\qquad EI\,v=-\frac{w(L-x)^4}{24}+C_1x+C_2`, why: 'Integrate twice.' },
+          { math: String.raw`v'(0)=0\Rightarrow C_1=-\frac{wL^3}{6};\qquad v(0)=0\Rightarrow C_2=\frac{wL^4}{24}`, why: 'Built-in end: no slope, no deflection.' },
+          { math: String.raw`v=-\frac{wx^2}{24EI}\left(x^2-4Lx+6L^2\right)`, why: 'The elastic curve.' },
+          { math: String.raw`v(L)=-\frac{wL^4}{8EI},\qquad v'(L)=-\frac{wL^3}{6EI}`, why: 'Free end: the maximum deflection and slope, both downward.' },
+        ],
+        result: String.raw`v_{max}=\dfrac{wL^4}{8EI}\ (\downarrow),\qquad \theta_{max}=\dfrac{wL^3}{6EI}`,
+        ref: { chapter: 6, section: '§6.2', pages: '208–213' },
       },
     ],
     keyPoints: [
@@ -430,6 +465,23 @@ $$\delta_i=\int_0^L\frac{M}{EI}\,\frac{\partial M}{\partial F_i}\,dx$$
 **Redundants.** If $Q$ is a redundant reaction at a rigid support, $\partial U/\partial Q=0$ gives the extra equation (Pytel Eq. 12.10c).
 
 ![Cantilever, 4 m, with 10 kN/m on the outer half: the free-end deflection by Castigliano is 41wL⁴/384EI = 13.7 mm for EI = 20 000 kN·m² (computed).](diagram:beam-q-cast-half)`,
+      },
+    ],
+    derivations: [
+      {
+        id: 'd-u3-bending-energy',
+        title: 'Strain energy in bending; cantilever with an end load (Castigliano)',
+        goal: md`Show $U=\displaystyle\int_0^L\frac{M^2}{2EI}\,dx$ and hence that a cantilever with end load $W$ deflects $\dfrac{Wl^3}{3EI}$.`,
+        assumptions: ['Linear-elastic beam, gradually applied loads', 'Energy of shear and axial force neglected'],
+        steps: [
+          { math: String.raw`u=\frac{\sigma^2}{2E},\qquad \sigma=\frac{My}{I}`, why: 'Energy per unit volume at a point.' },
+          { math: String.raw`U=\int_0^L\!\!\int_A\frac{M^2y^2}{2EI^2}\,dA\,dx=\int_0^L\frac{M^2}{2EI^2}\Big(\int_Ay^2dA\Big)dx`, why: 'Integrate over the volume.' },
+          { math: String.raw`U=\int_0^L\frac{M^2}{2EI}\,dx`, why: md`Since $\int y^2dA=I$. (For a circular rod, $I=\pi d^4/64$: $U=\dfrac{32}{\pi Ed^4}\int M^2dx$.)` },
+          { math: String.raw`M=-Wx\ \Rightarrow\ U=\int_0^l\frac{W^2x^2}{2EI}\,dx=\frac{W^2l^3}{6EI}`, why: 'Cantilever of length l, $x$ from the free end.' },
+          { math: String.raw`\delta=\frac{\partial U}{\partial W}=\frac{Wl^3}{3EI}`, why: 'Castigliano’s theorem: the deflection under the load is the derivative of U with respect to that load.' },
+        ],
+        result: String.raw`U=\int_0^L\dfrac{M^2dx}{2EI},\qquad \delta=\dfrac{Wl^3}{3EI}`,
+        ref: { chapter: 12, section: '§12.2', pages: '426–430' },
       },
     ],
     keyPoints: [
