@@ -8,6 +8,7 @@ import { RectTorsion } from './sketches'
 import { FailureEnvelope, MohrDiagram, StressElements, type MohrProps } from './MohrDiagram'
 import { ColumnCurve, ColumnModes } from './ColumnDiagram'
 import { RadialStress } from './CylinderDiagram'
+import { AxialBar, RigidBarWires, RingOnCylinder } from './axial'
 import { Plot } from './Plot'
 import { hollowDisc, lame, shrinkFit, solidDisc, uniformStrengthThickness } from '../lib/cylinder'
 import { HelicalSpring, LeafSpring, SpiralSpring, SpringSystems } from './springs'
@@ -333,6 +334,131 @@ const defs: Record<string, Def> = {
   ]),
   'failure-khurmi314': envelope('Shaft state at d = 92.6 mm', 'u2-failure', 'Principal stresses 128 and −32 MPa at d = 92.6 mm, σt = 160 MPa: on the Tresca hexagon, inside the von Mises ellipse (Khurmi Ex 31.4).', [{ a: 0.8, b: -0.2, name: 'd = 92.6 mm' }]),
   'failure-khurmi318': envelope('Thrust plus torsion', 'u2-failure', 'Principal stresses 30 and −120 MPa against σY = 300 MPa: Tresca F.O.S. 2.0, von Mises 2.18 (Khurmi Ex 31.8, corrected).', [{ a: 0.1, b: -0.4, name: '(30, −120) MPa' }]),
+
+  /* ---- Unit 1: strain, compound bars, temperature, strain energy, impact ---- */
+  'stress-strain': book('fig-2-3', 'Stress–strain diagram of mild steel', 'u1-strain', 'Pytel Fig. 2.3', 'Stress–strain diagram from the standard tension test on a structural steel specimen: proportional limit, elastic limit, yield point, ultimate strength, nominal and true rupture strength.'),
+  'offset-yield': book('fig-2-5', 'Yield stress by the 0.2 % offset method', 'u1-strain', 'Pytel Fig. 2.5', 'Determining the yield point of a material with no clear yield by the 0.2 % offset method.'),
+  'bar-2024': {
+    title: 'Bar loaded at its middle, one end fixed (Nov 2024 Q1 a)',
+    topicId: 'u1-strain',
+    kind: 'computed',
+    caption: 'Two 1 m halves, A = 1 cm², E = 210 GPa, 1 kN at the middle: the left half carries 1000 N tension, the right half nothing; δ = 0.048 mm, U = 0.024 J.',
+    Render: () => (
+      <AxialBar
+        lengths={[1, 1]}
+        lengthText={['1 m', '1 m']}
+        loads={[{ node: 1, text: '1 kN', dir: 1 }]}
+        force={[1000, 0]}
+        rightEnd="free"
+        reactions={['R = 1 kN']}
+        label="Bar fixed at the left, free at the right, with 1 kN at its middle, and its axial force diagram."
+      />
+    ),
+  },
+  'bar-2019': {
+    title: 'Bar fixed at both ends, load at the middle (Nov 2019 Q1 b)',
+    topicId: 'u1-energy',
+    kind: 'computed',
+    caption: 'Both ends fixed, 1 kN at the middle: each support takes 500 N; the left half is in 500 N tension and the right half in 500 N compression; U = 0.0119 J.',
+    Render: () => (
+      <AxialBar
+        lengths={[1, 1]}
+        lengthText={['1 m', '1 m']}
+        loads={[{ node: 1, text: '1 kN', dir: 1 }]}
+        force={[500, -500]}
+        rightEnd="fixed"
+        reactions={['R_A = 500 N', 'R_B = 500 N']}
+        label="Bar fixed at both ends with 1 kN at its middle, and its axial force diagram."
+      />
+    ),
+  },
+  'wires-2022': {
+    title: 'Rigid bar on copper and aluminium wires (Nov 2022 Q1 a)',
+    topicId: 'u1-strain',
+    kind: 'computed',
+    caption: 'Copper wire 150 mm (Ø5, E 140 GPa) and aluminium wire 200 mm (Ø7, E 70 GPa); 500 kg at 10 mm from the copper wire: the copper end drops 0.201 mm, the aluminium end 0.091 mm. For a level bar the load goes 16.9 mm from the copper wire.',
+    Render: () => (
+      <RigidBarWires
+        wires={[
+          { x: 0, len: 150, name: 'Cu', lenText: '150 mm', ink: 'heat' },
+          { x: 40, len: 200, name: 'Al', lenText: '200 mm', ink: 'cool' },
+        ]}
+        barSpan={[0, 40]}
+        load={{ x: 10, text: 'W = 500 kg' }}
+        dims={[
+          [0, 10, '10 mm'],
+          [10, 40, '30 mm'],
+        ]}
+        drop={[20, 9]}
+        label="Rigid bar hung from a copper and an aluminium wire, with the load 10 mm from the copper wire."
+      />
+    ),
+  },
+  'wires-2024': {
+    title: 'Rigid bar on three wires (Nov 2024 Q1 b)',
+    topicId: 'u1-indeterminate',
+    kind: 'computed',
+    caption: 'Three wires 1 m long, 5 cm² each, 0.5 m apart: aluminium outside, steel in the middle; 1 kN at the centre. Equal stretch: 200 N in each aluminium wire, 600 N in the steel; the bar drops 0.0057 mm.',
+    Render: () => (
+      <RigidBarWires
+        wires={[
+          { x: 0, len: 1, name: 'Al', lenText: '1 m', ink: 'cool' },
+          { x: 0.5, len: 1, name: 'steel', lenText: '1 m', ink: 'heat' },
+          { x: 1, len: 1, name: 'Al', lenText: '1 m', ink: 'cool' },
+        ]}
+        barSpan={[0, 1]}
+        load={{ x: 0.5, text: '1 kN' }}
+        dims={[
+          [0, 0.5, '0.5 m'],
+          [0.5, 1, '0.5 m'],
+        ]}
+        drop={[12, 12, 12]}
+        label="Rigid bar hung from two aluminium wires and a steel wire, loaded at the centre."
+      />
+    ),
+  },
+  'ring-2022': sketch('Thin ring shrunk onto a rigid cylinder (Nov 2022 Q5 a)', 'u1-indeterminate', 'Ring heated 150 °C slips onto a rigid 200 mm cylinder; on cooling its contraction is prevented: σ = EαΔT = 210 MPa, contact pressure p = σt/r = 10.5 MPa.', ({ label }) => (
+    <RingOnCylinder d="Ø 200 mm" t="5 mm" dT="150 °C" sigma="hoop σ = EαΔT = 210 MPa" p="p = 10.5 MPa" label={label} />
+  )),
+  'sp-concrete': book('sp-2-7', 'Reinforced concrete post', 'u1-indeterminate', 'Pytel SP 2.7', 'Concrete post 300 mm square with four steel bars of 900 mm², loaded by 1000 kN through a bearing plate: (a) the post and section; (b) free-body diagram.'),
+  'sp-rigid-rods': book('sp-2-10', 'Rigid bar on a steel and a bronze rod', 'u1-indeterminate', 'Pytel SP 2.10', 'Rigid bar pinned at A, held by a steel rod (1.0 m) and a bronze rod (2 m), loaded by 50 kN: (a) the bar; (b) FBD; (c) the rotation about A.'),
+  'sp-thermal-rod': book('sp-2-11', 'Rod between walls with a temperature drop', 'u1-indeterminate', 'Pytel SP 2.11', 'Steel rod 2.5 m between walls cooled 40 °C: (a) the rod; (b) free contraction δT; (c) the force P to restore it; (d)–(e) the same with the walls moving Δ.'),
+  'sp-thermal-block': book('sp-2-12', 'Rigid block on three rods, heated', 'u1-indeterminate', 'Pytel SP 2.12', 'Rigid block on two steel rods and a bronze rod, heated 100 °F: (a) set-up; (b) thermal and load deformations; (c) FBD.'),
+  'impact-spring': book('fig-12-6', 'Mass dropped on a spring', 'u1-energy', 'Pytel Fig. 12.6', 'Mass-spring model for dynamic loading: (a) before the mass is released; (b) at maximum deflection.'),
+  'impact-rod': book('fig-12-7', 'Collar dropped on a rod', 'u1-energy', 'Pytel Fig. 12.7', 'The spring replaced by an elastic rod: a mass m falls through h onto the stop at the end of the rod.'),
+  'resilience': book('fig-12-8', 'Modulus of resilience and toughness', 'u1-energy', 'Pytel Fig. 12.8', 'The area under the stress–strain curve up to yield is the modulus of resilience Ur; the whole area is the modulus of toughness Ut.'),
+  'sp-elevator': book('sp-12-4', 'Elevator stopped suddenly', 'u1-energy', 'Pytel SP 12.4', 'Elevator of 2000 kg lowered at 2 m/s on 30 m of cable: (a) before stopping; (b) at maximum stretch; (c) cable force against extra stretch.'),
+  'sp-beam-impact': book('sp-12-5', 'Block dropped on a beam', 'u1-energy', 'Pytel SP 12.5', '80 kg block dropped 10 mm onto the middle of a simply supported beam, span 1.2 m, section 60 × 30 mm.'),
+  'impact-factor': {
+    title: 'Impact factor against drop height',
+    topicId: 'u1-energy',
+    kind: 'computed',
+    caption: 'n = 1 + √(1 + 2h/δs) (solid) against the large-drop approximation √(2h/δs) (dashed). At h = 0 (sudden load) n = 2.',
+    Render: () => {
+      const xs = Array.from({ length: 101 }, (_, i) => (i * 40) / 100)
+      return (
+        <Plot
+          series={[
+            { pts: xs.map((x): [number, number] => [x, 1 + Math.sqrt(1 + 2 * x)]), tone: 'heat', width: 2.2 },
+            { pts: xs.map((x): [number, number] => [x, Math.sqrt(2 * x)]), tone: 'cool', width: 1.6, dashed: true },
+          ]}
+          marks={[
+            { x: 0, y: 2, label: 'n = 2 (sudden load)', dx: 10, dy: -8, tone: 'heat', dot: true },
+            { x: 30, y: 1 + Math.sqrt(61), label: 'exact', dx: -10, dy: -10, tone: 'heat' },
+            { x: 30, y: Math.sqrt(60), label: '√(2h/δs)', dx: 4, dy: 18, tone: 'cool' },
+          ]}
+          xLabel="h/δs"
+          yLabel="impact factor n"
+          xRange={[0, 40]}
+          yRange={[0, 10]}
+          ticks={{ x: [0, 10, 20, 30, 40], y: [0, 2, 4, 6, 8, 10] }}
+          width={480}
+          height={280}
+          ariaLabel="Impact factor n against the ratio of drop height to static deflection."
+        />
+      )
+    },
+  },
 
   /* ---- Unit 6: cylinders, spheres, rotating discs ---- */
   'thin-cyl-fbd': book('fig-8-1', 'Thin cylinder: hoop and longitudinal stress', 'u6-thin', 'Pytel Fig. 8.1', '(a) Hoop and longitudinal stress on the wall; (b) free body for the hoop stress; (c) free body for the longitudinal stress.'),
