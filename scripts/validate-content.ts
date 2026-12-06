@@ -136,6 +136,17 @@ FORMULAS.forEach((f) => {
   f.vars.forEach((v) => tex(v.sym, false, `${f.id}/var ${v.sym}`))
 })
 
+/* ---------- diagrams are mandatory in solutions (Mechanics of Solids is a diagram subject) ---------- */
+const DIAGRAM_REF = /\]\(diagram:[\w-]+\)/
+function needDiagram(where: string, text: string, noDiagram: string | undefined) {
+  if (DIAGRAM_REF.test(text)) return
+  if (noDiagram?.trim()) return
+  fail(`${where}: solution has no diagram. Add ![caption](diagram:id), or set noDiagram with a reason`)
+}
+EXAMPLES.forEach((e) => needDiagram(`example ${e.id}`, [e.statement, e.approach, e.answer, ...e.steps.map((s) => s.work)].join(' '), e.noDiagram))
+QUESTIONS.filter((q) => q.type !== 'mcq').forEach((q) => needDiagram(`question ${q.id}`, `${q.prompt}
+${q.solution}`, q.noDiagram))
+
 /* ---------- papers: every paper declares its own layout (`format`) and must add up ---------- */
 const KINDS = ['official', 'generated', 'predicted'] as const
 if (!PAPERS.some((p) => p.kind === 'official')) warnings.push('no official paper entered yet')
@@ -148,6 +159,8 @@ function checkPart(part: PaperPart, where: string) {
   if (part.scheme.some((x) => !(x.marks > 0) || !x.for.trim())) fail(`${where}: empty or zero-mark scheme line`)
   if (part.topicIds.length === 0) fail(`${where}: no topicIds`)
   part.topicIds.forEach((t) => topicIds.has(t) || fail(`${where}: unknown topic ${t}`))
+  needDiagram(where, `${part.prompt}
+${part.answer}`, part.noDiagram)
   if (!part.prompt.trim() || !part.answer.trim()) fail(`${where}: empty prompt or answer`)
   checkMarkdown(part.prompt, `${where}/prompt`)
   checkMarkdown(part.answer, `${where}/answer`)

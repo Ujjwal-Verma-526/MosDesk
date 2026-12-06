@@ -115,6 +115,12 @@ export interface WorkedExample {
   observations?: string[]
   /** note on independent re-calculation, e.g. book rounding differences */
   checkNote?: string
+  /**
+   * Every solution must carry a diagram (free-body, stress element, SFD/BMD, Mohr's circle, ...),
+   * written as ![caption](diagram:id) in the solution text. Set this ONLY when a diagram would add
+   * nothing (a pure definition); the value is the reason. The validator enforces the rule.
+   */
+  noDiagram?: string
 }
 
 export type QuestionType =
@@ -142,6 +148,12 @@ export interface Question {
   solution: string
   /** answer printed in the book, when the book gives one */
   bookAnswer?: string
+  /**
+   * Every solution must carry a diagram (free-body, stress element, SFD/BMD, Mohr's circle, ...),
+   * written as ![caption](diagram:id) in the solution text. Set this ONLY when a diagram would add
+   * nothing (a pure definition); the value is the reason. The validator enforces the rule.
+   */
+  noDiagram?: string
 }
 
 export interface FormulaVar {
@@ -207,6 +219,12 @@ export interface PaperPart {
   alignsWith?: string
   /** papers the student created: where the part was built from, e.g. "a worked example" */
   basis?: string
+  /**
+   * Every solution must carry a diagram (free-body, stress element, SFD/BMD, Mohr's circle, ...),
+   * written as ![caption](diagram:id) in the solution text. Set this ONLY when a diagram would add
+   * nothing (a pure definition); the value is the reason. The validator enforces the rule.
+   */
+  noDiagram?: string
 }
 
 export interface PaperQuestion {
