@@ -418,6 +418,27 @@ const defs: Record<string, Def> = {
     points: [{ x: 0, name: 'A' }, { x: 0.6, name: 'B' }, { x: 1.2, name: 'C' }, { x: 1.8, name: 'D' }],
   }),
 
+  'bent-2022': beam('Bent bracket on two supports (Nov 2022 Q1 b)', 'u3-sfd-bmd', 'Drawn on the horizontal projection: 50 N at the arm’s tip (0) and at the end (600 mm), pin at 200 mm, roller at 400 mm. M = −10 N·m, constant between the supports. On the inclined arm itself V = 40 N and N = 30 N compression.', {
+    spec: { length: 0.6, supports: [{ kind: 'pin', x: 0.2 }, { kind: 'roller', x: 0.4 }], loads: [{ kind: 'point', x: 0, P: 50 }, { kind: 'point', x: 0.6, P: 50 }] },
+    units: { F: 'N', L: 'm' },
+    points: [{ x: 0, name: 'tip' }, { x: 0.2, name: 'J' }, { x: 0.4, name: 'R' }, { x: 0.6, name: 'E' }],
+  }),
+  'beam-p828': book('fig-p8-28', 'Beam on a pin and a cable', 'u3-bending-stress', 'Pytel Fig. P8.28', 'Beam ABC, pin at A, cable CD at slope 4:3, load P at B (Nov 2022 Q2). The cable pushes the beam into compression P/2.'),
+  'beam-2022-q2': beam('Beam ABC as a simple span (Nov 2022 Q2 ii)', 'u3-deflection', 'Rigid cable assumed: span 3 m, P = 914 kN at 2 m, EI = 213 300 kN·m² (200 × 400 mm, E = 200 GPa). δB = 1.90 mm.', {
+    spec: { length: 3, EI: 213333, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'point', x: 2, P: 914.3 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 2, name: 'B' }, { x: 3, name: 'C' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+  'beam-p829': book('fig-p8-29', 'Inclined beam on a pin and a roller', 'u3-bending-stress', 'Pytel Fig. P8.29', 'Beam ABC on a 3-4-5 slope, 150 kN at B, roller at C acting across the beam; section 300 × 100 mm (Nov 2022 Q3 a).'),
+  'sec-2022-q3b': torsionSection('Shaft under the gauge reading (Nov 2022 Q3 b)', 'u4-circular-shafts', '20 mm shaft with γ = 8 × 10⁻³ at the surface: τ = 560 MPa, T = 880 N·m.', 0.02, 879.6),
+  'el-2022-q4b': elements('Element and plane AB (Nov 2022 Q4 b)', 'u2-plane-stress', 'σx = 100, σy = 50, τxy = 28 MPa as read from the paper, and the element turned 30° to plane AB.', { sx: 100, sy: 50, txy: 28 }, 'MPa', [
+    { deg: 0, title: 'given' },
+    { deg: 30, title: 'plane AB, 30°' },
+  ]),
+  'mohr-2022-q4b': mohr('Mohr’s circle, Nov 2022 Q4 b', 'u2-plane-stress', 'σx = 100, σy = 50, τxy = 28 MPa with plane AB at 30°: σ = 111.7, τ = −7.7 MPa.', { s: { sx: 100, sy: 50, txy: 28 }, unit: 'MPa', rotate: 30 }),
+
   /* ---- Unit 1: strain, compound bars, temperature, strain energy, impact ---- */
   'stress-strain': book('fig-2-3', 'Stress–strain diagram of mild steel', 'u1-strain', 'Pytel Fig. 2.3', 'Stress–strain diagram from the standard tension test on a structural steel specimen: proportional limit, elastic limit, yield point, ultimate strength, nominal and true rupture strength.'),
   'offset-yield': book('fig-2-5', 'Yield stress by the 0.2 % offset method', 'u1-strain', 'Pytel Fig. 2.5', 'Determining the yield point of a material with no clear yield by the 0.2 % offset method.'),
