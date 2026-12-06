@@ -309,3 +309,51 @@ export function CrossFrame({ label }: { label: string }) {
     </Sketch>
   )
 }
+
+/**
+ * Nov 2018 Q2(b), Pytel P5.6 in SI: the same 150 mm square section bent about z, first with
+ * its sides parallel to z, then turned 45° so a diagonal lies on z. Stresses from the solution.
+ */
+export function SquareOrientations({ label }: { label: string }) {
+  const s = 110
+  const cy = 150
+  const ax = 140
+  const bx = 400
+  const h = (s * Math.SQRT2) / 2
+  const stroke = { fill: 'var(--fill)', stroke: INK.cool, strokeWidth: 2 }
+  return (
+    <Sketch w={560} h={300} label={label}>
+      <rect x={ax - s / 2} y={cy - s / 2} width={s} height={s} {...stroke} />
+      <polygon points={`${bx},${cy - h} ${bx + h},${cy} ${bx},${cy + h} ${bx - h},${cy}`} {...stroke} />
+      {[ax, bx].map((x) => (
+        <g key={x}>
+          <Line d={`M${x - 100},${cy} L${x + 100},${cy}`} ink="muted" width={1} dashed />
+          <T x={x + 104} y={cy + 4} anchor="start" size={12} ink="muted">
+            z
+          </T>
+        </g>
+      ))}
+      <T x={ax} y={cy - s / 2 - 12} size={12} ink="heat">
+        −42.7 MPa
+      </T>
+      <T x={ax} y={cy + s / 2 + 22} size={12} ink="cool">
+        +42.7 MPa
+      </T>
+      <T x={bx} y={cy - h - 12} size={12} ink="heat">
+        −60.3 MPa
+      </T>
+      <T x={bx} y={cy + h + 22} size={12} ink="cool">
+        +60.3 MPa
+      </T>
+      <T x={ax} y={30} size={13} bold>
+        (a) c = 75 mm
+      </T>
+      <T x={bx} y={30} size={13} bold>
+        (b) c = 106.1 mm
+      </T>
+      <T x={280} y={288} size={11} ink="muted">
+        Same I = 42.2 × 10⁶ mm⁴; M = 24 kN·m (sagging): compression above z, tension below
+      </T>
+    </Sketch>
+  )
+}

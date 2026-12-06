@@ -8,7 +8,7 @@ import { RectTorsion } from './sketches'
 import { FailureEnvelope, MohrDiagram, StressElements, type MohrProps } from './MohrDiagram'
 import { ColumnCurve, ColumnModes } from './ColumnDiagram'
 import { RadialStress } from './CylinderDiagram'
-import { AxialBar, CrossFrame, RigidBarWires, RingOnCylinder } from './axial'
+import { AxialBar, CrossFrame, RigidBarWires, RingOnCylinder, SquareOrientations } from './axial'
 import { Plot } from './Plot'
 import { hollowDisc, lame, shrinkFit, solidDisc, uniformStrengthThickness } from '../lib/cylinder'
 import { HelicalSpring, LeafSpring, SpiralSpring, SpringSystems } from './springs'
@@ -383,6 +383,40 @@ const defs: Record<string, Def> = {
     deflScale: { factor: 1000, unit: 'mm' },
   }),
   'sec-2019-q3b': torsionSection('Hollow shaft, d = D/2 (Nov 2019 Q3 b)', 'u4-circular-shafts', 'D = 100 mm, d = 50 mm, T = 35 kN·m: 95.1 MPa at the bore, 190.1 MPa at the surface.', 0.1, 35e3, 0.05),
+
+  'shaft-2018': shaft('Stepped torques on a built-in shaft (Nov 2018 Q1 a)', 'u4-circular-shafts', '60 mm steel shaft built in at C: 1600 N·m at B (1.5 m) and 3600 N·m in the opposite sense at the free end A (4 m); G = 80 GPa. Pytel SP 3.1 in SI.', {
+    spec: { segments: [{ length: 1.5, d: 0.06, G: 80e9 }, { length: 2.5, d: 0.06, G: 80e9 }], torques: [{ x: 1.5, T: -1600 }, { x: 4, T: 3600 }], fixed: 'left' },
+    show: SI_SHAFT,
+    points: [{ x: 0, name: 'C' }, { x: 1.5, name: 'B' }, { x: 4, name: 'A' }],
+  }),
+  'beam-2018-q1b': beam('Overhanging beam with a UDL (Nov 2018 Q1 b)', 'u3-sfd-bmd', 'Pytel SP 4.3 with kN for lb: 200 kN at the free end A, pin at B (4 m), roller at C (14 m), 120 kN/m over BC. R_B = 880, R_C = 520 kN; M = −800 at B, +1126.7 kN·m at 9.67 m.', {
+    spec: { length: 14, supports: [{ kind: 'pin', x: 4 }, { kind: 'roller', x: 14 }], loads: [{ kind: 'point', x: 0, P: 200 }, { kind: 'udl', x1: 4, x2: 14, w: 120 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 4, name: 'B' }, { x: 14, name: 'C' }],
+  }),
+  'sec-2018-pos': section('T-section, sagging maximum (Nov 2018 Q2 a)', 'u3-bending-stress', 'Flange 150 × 20, web 20 × 200 mm; NA 147.1 mm above the bottom; M = +1126.7 kN·m.', {
+    rects: shapes.tee(150, 20, 20, 200),
+    M: 1126.7,
+  }),
+  'sec-2018-neg': section('T-section, hogging maximum (Nov 2018 Q2 a)', 'u3-bending-stress', 'The same T-section over support B, M = −800 kN·m: the bottom fibre, 147.1 mm from the NA, carries the largest compression.', {
+    rects: shapes.tee(150, 20, 20, 200),
+    M: -800,
+  }),
+  'square-2018': sketch('Square section in two orientations (Nov 2018 Q2 b)', 'u3-bending-stress', '150 mm square, M = 24 kN·m: 42.7 MPa with the sides parallel to the NA, 60.3 MPa with a diagonal on it (Pytel P5.6 in SI).', ({ label }) => <SquareOrientations label={label} />),
+  'beam-2018-q3a': beam('Cantilever with a full UDL (Nov 2018 Q3 a)', 'u3-deflection', 'Built in at A, free at B, w over the whole length. Drawn for w = 1 kN/m, L = 1 m, EI = 1 kN·m²: tip deflection wL⁴/8EI = 125 mm, tip slope wL³/6EI.', {
+    spec: { length: 1, EI: 1, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'udl', x1: 0, x2: 1, w: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'B' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
+  }),
+  'sp-8-3': book('sp-8-3', 'Inclined beam held by a pin and a cable', 'u3-bending-stress', 'Pytel SP 8.3', 'Wood beam ABCD, pin at A, horizontal cable CE; loads at B and D. The Nov 2018 paper (Q3 b) uses the same numbers in m and N, with a 150 × 300 mm section.'),
+  'shaft-p898': book('fig-p8-98', 'Shaft with two pulleys', 'u4-combined', 'Pytel Fig. P8.98', 'Shaft on bearings A and D with pulleys B (250 mm) and C (125 mm); all belt pulls vertical (Nov 2018 Q5 a).'),
+  'beam-2018-q5a': beam('Bending of the two-pulley shaft (Nov 2018 Q5 a)', 'u4-combined', 'Bearings at A and D, 1500 N at B and 3000 N at C (0.6 m spacing): M_B = 1200, M_C = 1500 N·m. T = 300 N·m acts between B and C.', {
+    spec: { length: 1.8, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 1.8 }], loads: [{ kind: 'point', x: 0.6, P: 1500 }, { kind: 'point', x: 1.2, P: 3000 }] },
+    units: { F: 'N', L: 'm' },
+    points: [{ x: 0, name: 'A' }, { x: 0.6, name: 'B' }, { x: 1.2, name: 'C' }, { x: 1.8, name: 'D' }],
+  }),
 
   /* ---- Unit 1: strain, compound bars, temperature, strain energy, impact ---- */
   'stress-strain': book('fig-2-3', 'Stress–strain diagram of mild steel', 'u1-strain', 'Pytel Fig. 2.3', 'Stress–strain diagram from the standard tension test on a structural steel specimen: proportional limit, elastic limit, yield point, ultimate strength, nominal and true rupture strength.'),
