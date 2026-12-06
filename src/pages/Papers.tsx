@@ -24,7 +24,7 @@ type Tab = PaperKind | 'create'
 const TABS: Tab[] = [...KINDS, 'create']
 
 /* ------------------------------------------------------------------------------
- * /papers — three sections: official, generated from Pytel, predicted
+ * /papers — three sections: official, generated from the books, predicted
  * ---------------------------------------------------------------------------- */
 
 export function PapersPage() {
@@ -321,7 +321,7 @@ function PartBlock({ part, locked, showAll }: { part: PaperPart; locked: boolean
           ) : null
         })}
         {part.basis && <span className="num text-[11px] text-muted">built from {part.basis}</span>}
-        {part.bookRef && <span className="num text-[11px] text-muted">from Pytel {part.bookRef}</span>}
+        {part.bookRef && <span className="num text-[11px] text-muted">from {part.bookRef}</span>}
         {awarded !== undefined && (
           <span className="num text-[12px] font-medium text-ok">
             you: {awarded}/{part.marks}

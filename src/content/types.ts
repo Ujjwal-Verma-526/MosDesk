@@ -16,7 +16,12 @@ export type UnitId = 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6'
 /** How well the textbook covers a syllabus topic. */
 export type Coverage = 'full' | 'partial' | 'missing'
 
+/** The five sources this desk may cite, and nothing else (no web material). */
+export type BookId = 'pytel' | 'khurmi' | 'gere' | 'ryder' | 'notes'
+
 export interface BookRef {
+  /** which source; Pytel when omitted */
+  book?: BookId
   chapter: number
   /** e.g. "§25.12.5" */
   section?: string
@@ -94,7 +99,7 @@ export interface Topic {
 export type Difficulty = 1 | 2 | 3
 
 export type Source =
-  | { kind: 'textbook'; ref: string; page: number }
+  | { kind: 'textbook'; ref: string; page: number; /** Pytel when omitted */ book?: BookId }
   | { kind: 'generated' }
 
 export interface WorkedExample {

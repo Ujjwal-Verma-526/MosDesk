@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, ChevronDown, Copy, Eye, Lightbulb, RotateCcw, X } from 'lucide-react'
 import type { Derivation, Formula, Question, WorkedExample } from '../content/types'
-import { QUESTION_TYPE_LABEL, getTopic } from '../content'
+import { BOOKS, QUESTION_TYPE_LABEL, getTopic, refLabel } from '../content'
 import { markHintUsed, markQuestionDone, recordAttempt, useStore } from '../lib/store'
 import { Markdown } from './Markdown'
 import { Tex } from './Tex'
@@ -28,7 +28,7 @@ export function DerivationView({ d }: { d: Derivation }) {
         </div>
         {d.ref && (
           <span className="num text-[11px] text-muted">
-            Pytel Ch {d.ref.chapter} {d.ref.section} · p. {d.ref.pages}
+            {refLabel(d.ref)}
           </span>
         )}
       </header>
@@ -171,8 +171,8 @@ export function ExampleView({ e, headingLevel = 'h2' }: { e: WorkedExample; head
             <Part n={10} label="Source">
               <p className="text-[13px] text-muted">
                 {e.source.kind === 'textbook'
-                  ? `Pytel, Mechanics of Materials (Cengage, 2nd ed.), ${e.source.ref}, p. ${e.source.page}. Numbers re-computed independently.`
-                  : 'Generated for practice — not from the textbook. Numbers computed independently.'}
+                  ? `${BOOKS[e.source.book ?? 'pytel'].citation}, ${e.source.ref}, p. ${e.source.page}. Numbers re-computed independently.`
+                  : 'Generated for practice from the theory in the books. Numbers computed independently.'}
               </p>
             </Part>
             <button className={btn.ghost} onClick={() => setShown(0)}>
@@ -337,7 +337,7 @@ export function QuestionCard({ q, showTopic = true }: { q: Question; showTopic?:
             <Markdown tight>{q.solution}</Markdown>
             {q.bookAnswer && (
               <p className="mt-2 text-[13px] text-muted">
-                <span className="font-medium text-ink-2">Answer printed in Pytel:</span> {q.bookAnswer}
+                <span className="font-medium text-ink-2">Answer printed in the book:</span> {q.bookAnswer}
               </p>
             )}
             {!isMcq && !selfGraded && (
@@ -434,7 +434,7 @@ export function FormulaCard({ f, showTopic = true, highlight = false }: { f: For
           </p>
           {f.ref && (
             <p className="num text-[11px] text-muted">
-              Pytel Ch {f.ref.chapter} {f.ref.section} · p. {f.ref.pages}
+              {refLabel(f.ref)}
             </p>
           )}
         </div>

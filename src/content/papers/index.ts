@@ -13,9 +13,9 @@ export const PAPER_KIND_META: Record<PaperKind, { label: string; blurb: string }
     blurb: 'The real ME-201 end-term papers, transcribed word for word from your scans, with model answers written to the marks.',
   },
   generated: {
-    label: 'Generated from Pytel',
+    label: 'Generated from the books',
     blurb:
-      'Full papers built from Pytel’s chapters and solved problems, in the layout of the latest official paper.',
+      'Full papers built from the books’ chapters and solved problems, in the layout of the latest official paper.',
   },
   predicted: {
     label: 'Predicted for the end-term',

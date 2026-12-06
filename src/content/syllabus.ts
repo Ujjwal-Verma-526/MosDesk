@@ -1,4 +1,4 @@
-import type { Unit } from './types'
+import type { BookId, Unit } from './types'
 
 /**
  * Units and syllabus text for ME-201 Mechanics of Solids (L3 T0 P2, 4 credits, DCC; ETE 40 marks;
@@ -81,6 +81,38 @@ export const UNITS: Unit[] = [
 ]
 
 export const TOTAL_HOURS = UNITS.reduce((s, u) => s + u.hours, 0)
+
+/**
+ * The only sources this desk uses (the student's instruction: no web material). Pages are PRINTED
+ * page numbers; `pdfPage` says how to find them in the PDF in source/.
+ */
+export const BOOKS: Record<BookId, { short: string; citation: string; pdfPage: string }> = {
+  pytel: {
+    short: 'Pytel',
+    citation: 'Pytel & Kiusalaas, Mechanics of Materials, 2nd ed., Cengage',
+    pdfPage: 'PDF page = printed page + 18',
+  },
+  khurmi: {
+    short: 'Khurmi',
+    citation: 'R.S. Khurmi & N. Khurmi, A Textbook of Strength of Materials (concise ed.), S. Chand',
+    pdfPage: 'printed page = PDF page − 16 (check the page header)',
+  },
+  gere: {
+    short: 'Gere',
+    citation: 'Gere & Goodno, Mechanics of Materials, Brief ed., Cengage',
+    pdfPage: 'printed page = PDF page − 26 (check the page header)',
+  },
+  ryder: {
+    short: 'Ryder',
+    citation: 'G.H. Ryder, Strength of Materials, 3rd ed. in SI units, Macmillan',
+    pdfPage: 'scanned two pages per PDF page: PDF page n holds printed pages 2n − 14 and 2n − 13',
+  },
+  notes: {
+    short: 'Class notes',
+    citation: 'Teacher’s slides, ME-201 Units 5 and 6 (source/MOS Unit 5 and 6.pdf)',
+    pdfPage: 'slide number = PDF page',
+  },
+}
 
 export const BOOK = {
   title: 'Mechanics of Materials',

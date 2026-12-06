@@ -1,5 +1,5 @@
-import type { Formula, Question, Topic, Unit, UnitId, WorkedExample } from './types'
-import { BOOK, TOTAL_HOURS, UNITS } from './syllabus'
+import type { BookRef, Formula, Question, Topic, Unit, UnitId, WorkedExample } from './types'
+import { BOOK, BOOKS, TOTAL_HOURS, UNITS } from './syllabus'
 import * as u1 from './units/u1'
 import * as u2 from './units/u2'
 import * as u3 from './units/u3'
@@ -14,7 +14,12 @@ import * as u6 from './units/u6'
 
 const MODULES = [u1, u2, u3, u4, u5, u6]
 
-export { BOOK, TOTAL_HOURS, UNITS }
+export { BOOK, BOOKS, TOTAL_HOURS, UNITS }
+
+/** e.g. "Pytel Ch 1 §1.3 · p. 5" */
+export function refLabel(r: BookRef): string {
+  return `${BOOKS[r.book ?? 'pytel'].short} Ch ${r.chapter}${r.section ? ` ${r.section}` : ''} · p. ${r.pages}`
+}
 
 export const TOPICS: Topic[] = MODULES.flatMap((m) => m.topics)
 export const EXAMPLES: WorkedExample[] = MODULES.flatMap((m) => m.examples)
@@ -76,5 +81,5 @@ export const QUESTION_TYPE_LABEL: Record<Question['type'], string> = {
 export const DIFFICULTY_LABEL = { 1: 'Basic', 2: 'Standard', 3: 'Challenging' } as const
 
 export function sourceLabel(s: WorkedExample['source']): string {
-  return s.kind === 'textbook' ? `Pytel · ${s.ref} · p. ${s.page}` : 'Generated for practice'
+  return s.kind === 'textbook' ? `${BOOKS[s.book ?? 'pytel'].short} · ${s.ref} · p. ${s.page}` : 'Generated for practice'
 }

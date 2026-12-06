@@ -12,7 +12,7 @@ export const CALLOUT_LABELS: Record<string, string> = {
   EXAM: 'Exam focus',
   WARN: 'Common mistake',
   NOTE: 'Note',
-  SUPP: 'Supplementary · not in Pytel',
+  SUPP: 'Supplementary · not in the books',
   ERRATA: 'Book erratum',
   WHY: 'Physical meaning',
 }

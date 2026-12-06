@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronDown, FileText, Flag } from 'lucide-react'
-import { examplesOfTopic, formulasOfTopic, getTopic, neighbours, questionsOfTopic, unitOfTopic } from '../content'
+import { examplesOfTopic, formulasOfTopic, getTopic, neighbours, questionsOfTopic, refLabel, unitOfTopic } from '../content'
 import { papersOfTopic, partLabel } from '../content/papers'
 import type { Topic } from '../content/types'
 import { saveNote, toggleDifficult, useStore, visitTopic } from '../lib/store'
@@ -77,8 +77,8 @@ export function TopicPage() {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <CoverageBadge coverage={topic.coverage} />
             {topic.refs.map((r) => (
-              <span key={`${r.chapter}-${r.section}`} className="num rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-white/75">
-                Pytel Ch {r.chapter} {r.section} · p. {r.pages}
+              <span key={`${r.book ?? 'pytel'}-${r.chapter}-${r.section}`} className="num rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-white/75">
+                {refLabel(r)}
               </span>
             ))}
           </div>

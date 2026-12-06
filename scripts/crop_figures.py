@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pymupdf
 
-CAPTION = re.compile(r"^\s*FIG\.\s*(\d+)\.(\d+)")
+CAPTION = re.compile(r"^\s*FIG\.\s*(P?)(\d+)\.(\d+)")
 DPI = 220
 
 
@@ -102,7 +102,7 @@ def main() -> None:
             m = CAPTION.match(b[4])
             if not m:
                 continue
-            label = f"{m.group(1)}.{m.group(2)}"
+            label = f"{m.group(1)}{m.group(2)}.{m.group(3)}"
             if only and label not in only:
                 continue
             cap = pymupdf.Rect(b[:4])
@@ -112,7 +112,7 @@ def main() -> None:
                 continue
             seen[label] = seen.get(label, 0) + 1
             suffix = "" if seen[label] == 1 else f"-{seen[label]}"
-            name = f"fig-{m.group(1)}-{m.group(2)}{suffix}.png"
+            name = f"fig-{m.group(1).lower()}{m.group(2)}-{m.group(3)}{suffix}.png"
             page.get_pixmap(dpi=DPI, clip=box).save(out_dir / name)
             print(f"fig {label}: PDF p.{pno} (printed {pno - 18}) -> {name} {box.width:.0f}x{box.height:.0f}pt")
 

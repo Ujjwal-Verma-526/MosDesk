@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Bookmark, BookmarkCheck, Star } from 'lucide-react'
 import type { Coverage, Source } from '../content/types'
+import { BOOKS } from '../content'
 import {
   isBookmarked,
   setTopicStatus,
@@ -93,9 +94,9 @@ export function StatusControl({ topicId, compact = false }: { topicId: string; c
 
 export function CoverageBadge({ coverage }: { coverage: Coverage }) {
   const map = {
-    full: { text: 'Fully in Pytel', cls: 'text-ok border-ok/40' },
-    partial: { text: 'Partly in Pytel', cls: 'text-warn border-warn/50' },
-    missing: { text: 'Not in Pytel · supplementary', cls: 'text-heat border-heat/50 border-dashed' },
+    full: { text: 'Fully in the books', cls: 'text-ok border-ok/40' },
+    partial: { text: 'Partly in the books', cls: 'text-warn border-warn/50' },
+    missing: { text: 'Not in the books · supplementary', cls: 'text-heat border-heat/50 border-dashed' },
   }[coverage]
   return <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${map.cls}`}>{map.text}</span>
 }
@@ -113,7 +114,7 @@ export function SourceTag({ source }: { source: Source }) {
   if (source.kind === 'textbook') {
     return (
       <span className="inline-flex items-center gap-1 rounded-md bg-cool-soft px-1.5 py-0.5 text-[11px] font-medium text-cool">
-        Pytel · {source.ref} · p.&nbsp;{source.page}
+        {BOOKS[source.book ?? 'pytel'].short} · {source.ref} · p.&nbsp;{source.page}
       </span>
     )
   }

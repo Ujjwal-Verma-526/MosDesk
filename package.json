@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "validate": "tsx --tsconfig tsconfig.app.json scripts/validate-content.ts"
+    "validate": "tsx --tsconfig tsconfig.app.json scripts/validate-content.ts",
+    "check-beam": "tsx --tsconfig tsconfig.app.json scripts/check-beam.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

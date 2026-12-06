@@ -28,7 +28,7 @@ export function ExamplesPage() {
   return (
     <div>
       <PageHeader eyebrow="Worked examples" title="Solved problems, step by step">
-        {textbook} examples are Pytel’s, with the problem statement kept in the book’s wording and every number re-computed. Where the book has an error,
+        {textbook} examples come from Pytel, Khurmi, Gere and Ryder, restated with the book’s numbers and figure, and every number is re-computed. Where the book has an error,
         it is flagged. {EXAMPLES.length - textbook} are generated practice problems, marked as such.
       </PageHeader>
 
@@ -50,7 +50,7 @@ export function ExamplesPage() {
         <div className="flex flex-wrap gap-1.5">
           {(['all', 'textbook', 'generated'] as const).map((k) => (
             <Chip key={k} active={kind === k} onClick={() => setKind(k)}>
-              {k === 'all' ? 'Any source' : k === 'textbook' ? 'From Pytel' : 'Generated'}
+              {k === 'all' ? 'Any source' : k === 'textbook' ? 'From the books' : 'Generated'}
             </Chip>
           ))}
         </div>

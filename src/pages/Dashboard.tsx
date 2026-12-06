@@ -210,7 +210,7 @@ export function Dashboard() {
               {TOPICS.length > 0 && done === TOPICS.length ? 'Every unit covered.' : started === 0 ? 'Start with Unit 1, simple stresses and strains.' : 'Pick up where you left off.'}
             </h1>
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/65">
-              Every topic is mapped to your syllabus and to Pytel’s chapter and page. The Papers section will hold the real past papers with model answers written to the marks.
+              Every topic is mapped to your syllabus and to a chapter and page in your books. The Papers section will hold the real past papers with model answers written to the marks.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {(recent[0] ?? nextUp) && (

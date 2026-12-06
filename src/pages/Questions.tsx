@@ -22,7 +22,7 @@ export function QuestionsPage() {
   return (
     <div>
       <PageHeader eyebrow="Question bank" title="Practise, quiz, revise">
-        {QUESTIONS.length} questions: MCQs, short and long answers, derivations, numericals and diagram questions. Textbook questions cite Pytel’s chapter and
+        {QUESTIONS.length} questions: MCQs, short and long answers, derivations, numericals and diagram questions. Textbook questions cite the book’s chapter and
         page. Where the book prints an answer, it is shown next to the independently worked one.
       </PageHeader>
       <div role="tablist" aria-label="Mode" className="mb-2 inline-flex rounded-lg border border-rule bg-surface p-0.5">
@@ -136,7 +136,7 @@ function Practice({ focus }: { focus: string | null }) {
           </select>
           <select className={select} value={source} onChange={(e) => setSource(e.target.value)} aria-label="Source">
             <option value="all">Any source</option>
-            <option value="textbook">From Pytel</option>
+            <option value="textbook">From the books</option>
             <option value="generated">Generated</option>
           </select>
           <select className={select} value={state} onChange={(e) => setState(e.target.value)} aria-label="Progress">

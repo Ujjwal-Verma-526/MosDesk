@@ -19,7 +19,7 @@ import {
   Sun,
   X,
 } from 'lucide-react'
-import { BOOK, TOPICS, UNITS, topicsOfUnit } from '../content'
+import { TOPICS, UNITS, topicsOfUnit } from '../content'
 import { setTheme, storageError, useStore } from '../lib/store'
 import { FlowGlyph, LOOP, StatusGlyph } from './ui'
 import { SearchPalette } from './SearchPalette'
@@ -279,7 +279,7 @@ function Sidebar({ onNavigate, onSearch, showToggle = false }: { onNavigate: () 
       <div className="mt-auto space-y-3 px-3 pb-2 pt-8">
         <ThemeSwitch />
         <p className="text-[11px] leading-relaxed text-muted">
-          Source: {BOOK.author}, <i>{BOOK.title}</i>, {BOOK.publisher}, {BOOK.edition}. Supplementary material is labelled.
+          Sources: Pytel (main), Khurmi, Gere, Ryder and the class notes for Units 5–6. Every item names its book and page; anything else is labelled supplementary.
         </p>
       </div>
     </div>
