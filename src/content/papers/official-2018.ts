@@ -35,7 +35,9 @@ export const PAPER_2018: Paper = {
           marks: 4,
           prompt: md`Fig. 1 shows a 60-mm-diameter solid steel cylinder that is built into the support at C and subjected to the torques $T_A$ and $T_B$. Determine the maximum shear stresses in segments AB and BC of the cylinder. Compute the angle of rotation of end A. Use shear modulus value of 80 GPa for steel.
 
-*(Fig. 1: C built in; CB = 1.5 m, BA = 2.5 m; $T_B=1600$ N·m at B, $T_A=3600$ N·m at the free end A, in opposite senses.)*`,
+*(Fig. 1: C built in; CB = 1.5 m, BA = 2.5 m; $T_B=1600$ N·m at B, $T_A=3600$ N·m at the free end A, in opposite senses.)*
+
+![Figure for this question.](diagram:qf-shaft-2018)`,
           topicIds: ['u4-circular-shafts'],
           answer: md`**Internal torques** (free bodies from the free end A, as in Pytel SP 3.1):
 $$T_{AB}=3600\ \text{N·m},\qquad T_{BC}=3600-1600=2000\ \text{N·m}$$
@@ -61,7 +63,9 @@ in the sense of $T_A$.
           marks: 4,
           prompt: md`The overhanging beam ABC in Fig. 2 carries a concentrated load and a uniformly distributed load. Draw the shear force and bending moment diagrams. Neglect the weight of the beam.
 
-*(Fig. 2: 200 kN at the free end A; pin at B, 4 m from A; roller at C, 10 m from B; 120 kN/m over BC.)*`,
+*(Fig. 2: 200 kN at the free end A; pin at B, 4 m from A; roller at C, 10 m from B; 120 kN/m over BC.)*
+
+![Figure for this question.](diagram:qf-beam-2018-q1b)`,
           topicIds: ['u3-sfd-bmd'],
           answer: md`**Reactions** ($\sum M_B=0$, UDL resultant 1200 kN at 5 m from B):
 $$10R_C=1200(5)-200(4)\ \Rightarrow\ R_C=520\ \text{kN},\qquad R_B=1400-520=880\ \text{kN}$$
@@ -126,7 +130,9 @@ The values are impossible for a real beam: the paper put kN where Pytel’s SP 4
           marks: 4,
           prompt: md`A beam with the square cross-section shown carries a maximum bending moment of 24000 Nm. Determine the maximum bending stress if the beam is first oriented as shown in Fig. 4(a), and then as shown in Fig. 4(b). For both orientations, the z-axis is the neutral axis; that is, the axis about which the bending moment acts.
 
-*(Fig. 4: a 150 mm square; (a) sides parallel to z, (b) turned 45°, a diagonal on z.)*`,
+*(Fig. 4: a 150 mm square; (a) sides parallel to z, (b) turned 45°, a diagonal on z.)*
+
+![Figure for this question.](diagram:qf-square-2018)`,
           topicIds: ['u3-bending-stress'],
           answer: md`The second moment of area of a square is the same about **every** centroidal axis: $I=\dfrac{b^4}{12}=\dfrac{150^4}{12}=42.19\times10^6$ mm⁴. Only $c$ changes.
 
@@ -157,7 +163,9 @@ Turned on its corner the beam is $\sqrt2=1.41$ times more highly stressed, becau
           marks: 4,
           prompt: md`The cantilever AB of length L shown in Fig. 5 carries a uniformly distributed load of intensity w, which includes the weight of the beam. Derive the equation of deflection curve. Compute the maximum displacement of the beam.
 
-*(Fig. 5: built in at A, free at B, w N/m over the whole length L.)*`,
+*(Fig. 5: built in at A, free at B, w N/m over the whole length L.)*
+
+![Figure for this question.](diagram:qf-beam-2018-q3a)`,
           topicIds: ['u3-deflection'],
           answer: md`$x$ from the wall A. **Moment** of the part to the right of a section: $M=-\dfrac{w(L-x)^2}{2}$.
 
@@ -184,7 +192,9 @@ $$v_{max}=-\frac{wL^4}{8EI}\ (\text{downward}),\qquad \theta_B=-\frac{wL^3}{6EI}
           marks: 4,
           prompt: md`The wood beam ABCD in Fig. 6 carries two vertical loads. The beam is supported by a pin at A and the horizontal cable CE. Determine the magnitude of the largest stress (tensile or compressive) in the beam and its location. Neglect the weight of the beam.
 
-*(Fig. 6: horizontal spacing A–B, B–C, C–D 4 m each; C is 6 m above A; cable CE horizontal; 6000 N at B, 3000 N at D; section 150 mm × 300 mm.)*`,
+*(Fig. 6: horizontal spacing A–B, B–C, C–D 4 m each; C is 6 m above A; cable CE horizontal; 6000 N at B, 3000 N at D; section 150 mm × 300 mm.)*
+
+![Figure for this question.](diagram:sp-8-3)`,
           topicIds: ['u3-bending-stress', 'u1-axial-stress'],
           answer: md`Pytel SP 8.3 with m for ft and N for lb. The beam rises 6 m in 8 m, so it is at $\theta=36.87°$ ($\cos=0.8$, $\sin=0.6$) and AB = BC = CD = 5 m along the beam.
 
@@ -225,7 +235,9 @@ $$\sigma=-\frac{9800}{45\,000}-\frac{12\,000\times10^3}{2.25\times10^6}=-0.22-5.
           marks: 4,
           prompt: md`The state of plane stress at a point with respect to the xy-axes is shown in Fig. 7. Determine the equivalent state of stress with respect to the x'y' axes. Show the results on a sketch of an element aligned with the x' and y' axes. Determine the principal stresses and maximum shear stress.
 
-*(Fig. 7: $\sigma_x=30$ MPa, $\sigma_y=60$ MPa, $\tau_{xy}=40$ MPa; $x'$ at 30° counterclockwise from $x$.)*`,
+*(Fig. 7: $\sigma_x=30$ MPa, $\sigma_y=60$ MPa, $\tau_{xy}=40$ MPa; $x'$ at 30° counterclockwise from $x$.)*
+
+![Figure for this question.](diagram:qf-el-2018)`,
           topicIds: ['u2-plane-stress'],
           answer: md`Pytel SP 8.4. $\bar\sigma=45$ MPa, $2\theta=60°$.
 $$\sigma_{x'}=45+(-15)\cos60°+40\sin60°=72.1\ \text{MPa}$$
@@ -283,7 +295,9 @@ $$\varepsilon_r=\frac{-5-0.3(17.86+6.43)}{200\,000}=-61.4\times10^{-6},\qquad \v
           marks: 4,
           prompt: md`A shaft carries the loads shown in Fig. 8. If the working shear stress is 80 MPa, determine the smallest allowable diameter of the shaft. Neglect the weight of the pulleys and the shaft as well as stress due to the transverse shear force.
 
-*(Fig. 8: bearings A and D; pulleys B (radius 250 mm, belt pulls 150 N and 1350 N) and C (radius 125 mm, belt pulls 2700 N and 300 N); A–B, B–C, C–D 600 mm each; all belt pulls vertical.)*`,
+*(Fig. 8: bearings A and D; pulleys B (radius 250 mm, belt pulls 150 N and 1350 N) and C (radius 125 mm, belt pulls 2700 N and 300 N); A–B, B–C, C–D 600 mm each; all belt pulls vertical.)*
+
+![Figure for this question.](diagram:shaft-p898)`,
           topicIds: ['u4-combined'],
           answer: md`Pytel P8.98.
 

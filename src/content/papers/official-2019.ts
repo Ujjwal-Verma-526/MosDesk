@@ -33,7 +33,9 @@ export const PAPER_2019: Paper = {
           marks: 4,
           prompt: md`Calculate the total shear force on each of the pins A, B and F of the frame structure loaded as shown in Fig. 1. Each bar is inclined at 45° and AE and BD are connected at their mid-points F.
 
-*(Fig. 1: A and B pinned to a wall, A above B; bars AE and BD cross at F; links DC and EC meet at C, which carries 1000 N downward.)*`,
+*(Fig. 1: A and B pinned to a wall, A above B; bars AE and BD cross at F; links DC and EC meet at C, which carries 1000 N downward.)*
+
+![Figure for this question.](diagram:qf-frame-2019)`,
           topicIds: ['u1-axial-stress'],
           answer: md`*Statics of a frame: not in the ME-201 syllabus, but it is on the paper.*
 
@@ -68,7 +70,9 @@ Check: $A_y+B_y=1000$ N ✓; moments about B: $2a(1500)-3a(1000)=0$ ✓.
           marks: 4,
           prompt: md`For the bar shown in Fig. 2, find the reactions when $E=210$ G Pa. Find the strain energy stored in the bar. Calculate the work done by external force. Is it equal to the strain energy?
 
-*(Fig. 2: bar fixed at both ends, two 1 m lengths, 1 kN acting axially at the middle; $A=1$ cm².)*`,
+*(Fig. 2: bar fixed at both ends, two 1 m lengths, 1 kN acting axially at the middle; $A=1$ cm².)*
+
+![Figure for this question.](diagram:qf-bar-2019)`,
           topicIds: ['u1-indeterminate', 'u1-energy'],
           answer: md`**Equilibrium:** $R_A+R_B=1000$ N. **Compatibility:** total change in length zero; the left half is in tension $R_A$, the right half in compression $R_B$:
 $$\frac{R_A(1)}{EA}-\frac{R_B(1)}{EA}=0\ \Rightarrow\ R_A=R_B=500\ \text{N}$$
@@ -100,7 +104,9 @@ Yes, they are equal: for a gradually applied load the work done is stored as str
           marks: 4,
           prompt: md`Draw shear force and bending moment diagrams for the beam shown in Fig. 3.
 
-*(Fig. 3: pin at the left end, roller 2 m along, overhang 1 m with 1 kN at the free end; section 10 mm wide × 20 mm deep; $E=210$ GPa.)*`,
+*(Fig. 3: pin at the left end, roller 2 m along, overhang 1 m with 1 kN at the free end; section 10 mm wide × 20 mm deep; $E=210$ GPa.)*
+
+![Figure for this question.](diagram:qf-beam-2019)`,
           topicIds: ['u3-sfd-bmd'],
           answer: md`Call the pin A, the roller B and the free end C.
 
@@ -123,7 +129,9 @@ The beam is in hogging throughout; $|M|_{max}=1$ kN·m over the roller.
           id: 'n19-2b',
           label: 'b',
           marks: 4,
-          prompt: md`Find maximum bending stress in the beam in Q 2(a). Find equation of deflection curve of the beam.`,
+          prompt: md`Find maximum bending stress in the beam in Q 2(a). Find equation of deflection curve of the beam.
+
+![Figure for this question.](diagram:qf-beam-2019)`,
           topicIds: ['u3-bending-stress', 'u3-deflection'],
           answer: md`**Stress.** $I=\dfrac{10(20)^3}{12}=6667$ mm⁴, $c=10$ mm:
 $$\sigma_{max}=\frac{Mc}{I}=\frac{1\times10^6(10)}{6667}=1500\ \text{MPa}$$
@@ -152,7 +160,9 @@ With $EI=210\times10^9(6.667\times10^{-9})=1400$ N·m² $=1.4$ kN·m²: the span
           id: 'n19-3a',
           label: 'a',
           marks: 4,
-          prompt: md`A plane element (Fig. 4) is subjected to the stresses $\sigma_{xx}=50$ MPa, $\sigma_{yy}=100$ MPa, $\sigma_{xy}=25$ MPa. Find principal stresses and maximum shear stress existing in the element. Find normal stress and shear stress on plane with normal at 30 degree with the x-axis.`,
+          prompt: md`A plane element (Fig. 4) is subjected to the stresses $\sigma_{xx}=50$ MPa, $\sigma_{yy}=100$ MPa, $\sigma_{xy}=25$ MPa. Find principal stresses and maximum shear stress existing in the element. Find normal stress and shear stress on plane with normal at 30 degree with the x-axis.
+
+![Figure for this question.](diagram:qf-el-2019)`,
           topicIds: ['u2-plane-stress'],
           answer: md`$\bar\sigma=75$ MPa, $R=\sqrt{(-25)^2+25^2}=35.36$ MPa.
 

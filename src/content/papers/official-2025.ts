@@ -98,7 +98,9 @@ $$T=\frac{GJ\theta}{L}=\frac{83\,000(5.796\times10^6)(6.981\times10^{-3})}{1000}
           level: 'L3',
           prompt: md`The simply supported beam in Fig. carries two concentrated loads. (1) Derive the expressions for the shear force and the bending moment for each segment of the beam. (2) Draw the shear force and bending moment diagrams. Neglect the weight of the beam. Note that the support reactions at A and D have been computed and are shown in Fig. given below:
 
-*(Fig.: A–B 2 m, B–C 3 m, C–D 2 m; 14 kN at B, 28 kN at C; $R_A=18$ kN, $R_D=24$ kN.)*`,
+*(Fig.: A–B 2 m, B–C 3 m, C–D 2 m; 14 kN at B, 28 kN at C; $R_A=18$ kN, $R_D=24$ kN.)*
+
+![Figure for this question.](diagram:qf-beam-2025-q3)`,
           topicIds: ['u3-sfd-bmd'],
           answer: md`Check: $\sum M_A$: $7R_D=14(2)+28(5)=168$, $R_D=24$ kN; $R_A=42-24=18$ kN. ✓
 
@@ -130,7 +132,9 @@ Values: $M_B=36$, $M_C=48$, $M_D=0$ kN·m. The SFD steps $+18\to+4\to-24$; the B
           level: 'L4',
           prompt: md`The beam ABCD with a rectangular cross section carries the loading shown in the figure. Determine the magnitude and location of the maximum bending stress in the beam.
 
-*(Fig.: pin at A, a 5 kN·m couple at B, 2 kN at C, roller at D; AB = BC = CD = 1.0 m; section 50 mm wide × 80 mm deep.)*`,
+*(Fig.: pin at A, a 5 kN·m couple at B, 2 kN at C, roller at D; AB = BC = CD = 1.0 m; section 50 mm wide × 80 mm deep.)*
+
+![Figure for this question.](diagram:qf-beam-2025-q4)`,
           topicIds: ['u3-sfd-bmd', 'u3-bending-stress'],
           answer: md`The couple at B is clockwise (as drawn, and as Pytel P5.12 intends: its answer is 75.0 MPa just right of B).
 
@@ -165,7 +169,9 @@ just to the right of B (compression at the top, tension at the bottom).
           level: 'L3',
           prompt: md`The simply supported beam of circular(D=1cm) cross section carries a uniformly distributed load of intensity $w_0$ over two-thirds of its length. What is the maximum allowable value of $w_0$ if the working stress in bending is 50 MPa?
 
-*(Fig.: span A–C 3 m; A–B 1.0 m unloaded; $w_0$ over B–C, 2 m.)*`,
+*(Fig.: span A–C 3 m; A–B 1.0 m unloaded; $w_0$ over B–C, 2 m.)*
+
+![Figure for this question.](diagram:qf-beam-2025-q5)`,
           topicIds: ['u3-sfd-bmd', 'u3-bending-stress'],
           answer: md`**Reactions** (load $2w_0$ acting 2 m from A):
 $$R_A=\frac{2w_0(1)}{3}=0.667w_0,\qquad R_C=1.333w_0$$
@@ -199,7 +205,9 @@ The paper prints D = 1 cm; with so thin a rod the allowable load is tiny. Use th
           level: 'L3',
           prompt: md`The simply supported wood beam ABC in Fig. given below, has the rectangular cross section shown. The beam supports a concentrated load of 300 N located 2 m from the left support. Determine the maximum displacement and the maximum slope angle of the beam. Use E = 12 GPa for the modulus of elasticity. Neglect the weight of the beam. (Note that the reactions at A and C have already been computed by equilibrium analysis.)
 
-*(Fig.: AB = 2 m, BC = 1.0 m; $R_A=100$ N, $R_C=200$ N; section 40 mm wide × 80 mm deep.)*`,
+*(Fig.: AB = 2 m, BC = 1.0 m; $R_A=100$ N, $R_C=200$ N; section 40 mm wide × 80 mm deep.)*
+
+![Figure for this question.](diagram:qf-beam-2025-q6)`,
           topicIds: ['u3-deflection'],
           answer: md`$I=\dfrac{40(80)^3}{12}=1.7067\times10^6$ mm⁴, $EI=12\times10^9(1.7067\times10^{-6})=20.48\times10^3$ N·m².
 
@@ -237,7 +245,9 @@ $$EIv=\tfrac{50}{3}(1.633)^3-\tfrac{400}{3}(1.633)=-145.2\ \Rightarrow\ v_{max}=
           level: 'L4',
           prompt: md`Determine the maximum deflection of the rectangular wood beam when it is loaded by the two end couples. Use E = 12 GPa.
 
-*(Fig.: simply supported, span 3.6 m; couples 9.6 kN·m at the left end and 6.6 kN·m at the right end; section 160 mm × 120 mm.)*`,
+*(Fig.: simply supported, span 3.6 m; couples 9.6 kN·m at the left end and 6.6 kN·m at the right end; section 160 mm × 120 mm.)*
+
+![Figure for this question.](diagram:qf-beam-2025-q7)`,
           topicIds: ['u3-deflection'],
           answer: md`Read the section as 160 mm wide × 120 mm deep and the couples as both clockwise, which gives Pytel’s answer (P6.8: 12.71 mm at $x=1.042$ m).
 
@@ -270,7 +280,9 @@ $$EIv=4.8(1.086)-0.75(1.131)-7.56(1.042)=-3.515\ \text{kN·m}^3\ \Rightarrow\ v_
           marks: 4,
           co: 'CO-4',
           level: 'L4',
-          prompt: md`The cylindrical tank with a spherical end-cap has an outer radius of 2 m and a wall thickness of 25 mm. If the tank is pressurized to 1.5 MPa, determine the longitudinal and circumferential stresses in the cylinder, and the stress in the end-cap.`,
+          prompt: md`The cylindrical tank with a spherical end-cap has an outer radius of 2 m and a wall thickness of 25 mm. If the tank is pressurized to 1.5 MPa, determine the longitudinal and circumferential stresses in the cylinder, and the stress in the end-cap.
+
+![Figure for this question.](diagram:thin-p85)`,
           topicIds: ['u6-thin'],
           answer: md`Inner radius $r=2000-25=1975$ mm; $r/t=79$, so thin-wall theory applies.
 
@@ -301,7 +313,9 @@ If the cap on your paper is a hemisphere ($R=r$), $\sigma=pr/2t=59.3$ MPa, equal
           level: 'L4',
           prompt: md`Find the largest clamping force that can be applied by the cast iron C-clamp if the allowable normal stresses on section m-n are 15 MPa in tension and 30 MPa in compression.
 
-*(Fig.: section m-n with $I=7800$ mm⁴, $A=130$ mm²; centroidal axis 60 mm from the screw; outer fibre 14 mm and inner fibre 11 mm from the centroidal axis.)*`,
+*(Fig.: section m-n with $I=7800$ mm⁴, $A=130$ mm²; centroidal axis 60 mm from the screw; outer fibre 14 mm and inner fibre 11 mm from the centroidal axis.)*
+
+![Figure for this question.](diagram:clamp-p816)`,
           topicIds: ['u3-bending-stress', 'u1-axial-stress'],
           answer: md`The clamping force $P$ acts along the screw, 60 mm from the centroid of m-n. Cutting at m-n, the section carries a tensile force $P$ and a bending moment $M=60P$ (N·mm), which puts the inner fibre (towards the screw) in tension.
 
@@ -359,7 +373,9 @@ Check: $A=934$ mm², $\sigma=2.6$ MPa, far below the proportional limit, so Eule
           level: 'L4',
           prompt: md`The 5-m-long wood column is built in at its base and stayed by two cables at the top. The turnbuckles in the cables are turned until the tensile force in each cable is T. Determine the value of T that would cause the column to buckle. Use E = 10 GPa for wood.
 
-*(Fig.: section 100 mm × 40 mm; cables at 60° to the ground on either side, in the plane of the 40 mm dimension.)*`,
+*(Fig.: section 100 mm × 40 mm; cables at 60° to the ground on either side, in the plane of the 40 mm dimension.)*
+
+![Figure for this question.](diagram:col-p1011)`,
           topicIds: ['u5-euler'],
           answer: md`The cables add a compressive force $P=2T\sin60°$ and hold the top against sideways movement **in their own plane only**.
 

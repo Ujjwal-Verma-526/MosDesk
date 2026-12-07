@@ -65,7 +65,9 @@ $$\delta_W=0.201-(0.201-0.091)\tfrac{10}{40}=0.173\ \text{mm}$$
           co: 'CO-1',
           prompt: md`For the structure shown in Fig. 2, plot the axial force, shear force and bending moment diagrams.
 
-*(Fig. 2, as read: a bent bar. An inclined arm rises from the left end of a horizontal beam to a point 200 mm to the left and 150 mm up, carrying 50 N downward; the horizontal beam (600 mm from the arm's tip, measured horizontally) has a pin 200 mm from the tip, a roller at 400 mm, and 50 N downward at its right end, 600 mm.)*`,
+*(Fig. 2, as read: a bent bar. An inclined arm rises from the left end of a horizontal beam to a point 200 mm to the left and 150 mm up, carrying 50 N downward; the horizontal beam (600 mm from the arm's tip, measured horizontally) has a pin 200 mm from the tip, a roller at 400 mm, and 50 N downward at its right end, 600 mm.)*
+
+![Figure for this question.](diagram:qf-bent-2022)`,
           topicIds: ['u3-sfd-bmd'],
           answer: md`Horizontal distances from the arm’s tip T: joint J (and pin) at 200 mm, roller R at 400 mm, end E at 600 mm.
 
@@ -105,7 +107,9 @@ So J–R is in **pure bending** at 10 N·m (hogging), the arm carries 30 N of co
           co: 'CO-2',
           prompt: md`The rectangular beam ABC is supported by a pin at A and the cable CD. Determine the largest vertical force P that can be applied at B if the normal stress in the beam is limited to 120 MPa. (Fig. 3)
 
-*(Fig. 3: AB = 2 m, BC = 1 m; cable CD with slope 4 vertical : 3 horizontal, going up and back over the beam; section 200 mm wide × 400 mm deep as read. Pytel P8.28 has 100 mm × 400 mm.)*`,
+*(Fig. 3: AB = 2 m, BC = 1 m; cable CD with slope 4 vertical : 3 horizontal, going up and back over the beam; section 200 mm wide × 400 mm deep as read. Pytel P8.28 has 100 mm × 400 mm.)*
+
+![Figure for this question.](diagram:beam-p828)`,
           topicIds: ['u3-bending-stress', 'u1-axial-stress'],
           answer: md`**Cable force** ($\sum M_A=0$): vertical component $T_v(3)=P(2)$, $T_v=\tfrac23P$; horizontal $T_h=\tfrac34T_v=\tfrac12P$, which pushes the beam towards A.
 
@@ -131,7 +135,9 @@ With Pytel’s 100 mm width every area halves and $P=457$ kN (Pytel’s answer).
           label: 'ii',
           marks: 4,
           co: 'CO-2',
-          prompt: md`Find deflection of point B. (Fig. 3)`,
+          prompt: md`Find deflection of point B. (Fig. 3)
+
+![Figure for this question.](diagram:beam-p828)`,
           topicIds: ['u3-deflection'],
           answer: md`**Assumed data** (the paper gives none): steel, $E=200$ GPa; the cable is rigid, so C does not move; the axial force does not affect bending.
 
@@ -160,7 +166,9 @@ downward. The beam’s largest deflection, 2.01 mm, is slightly nearer the middl
           co: 'CO-2',
           prompt: md`Find the maximum compressive normal stress in the inclined beam ABC. (Fig. 4)
 
-*(Fig. 4: pin at A; B 2 m and C 3 m horizontally from A, C 4 m above A; 150 kN vertical at B; roller at C on a surface parallel to the beam. Cross-section is 300 mm × 100 mm.)*`,
+*(Fig. 4: pin at A; B 2 m and C 3 m horizontally from A, C 4 m above A; 150 kN vertical at B; roller at C on a surface parallel to the beam. Cross-section is 300 mm × 100 mm.)*
+
+![Figure for this question.](diagram:beam-p829)`,
           topicIds: ['u3-bending-stress', 'u1-axial-stress'],
           answer: md`Pytel P8.29. The beam is a 3-4-5 line: AC = 5 m, AB = $\tfrac{10}{3}$ m, $\cos=0.6$, $\sin=0.8$ to the horizontal.
 
@@ -217,7 +225,9 @@ $$\theta=\frac{\gamma L}{r}=\frac{8\times10^{-3}(500)}{10}=0.40\ \text{rad}=22.9
           co: 'CO-3',
           prompt: md`The 25 mm thick reactangular bar is subjected to the axial load of 10 kN. If the bar is joined by a weld, which makes an angle of 60° with the horizontal, determine the shear stress parallel to the weld and the normal stress perpendicular to the weld. (Fig. 6)
 
-*(Fig. 6: bar 50 mm wide, 10 kN at each end, weld at 60° to the bar axis.)*`,
+*(Fig. 6: bar 50 mm wide, 10 kN at each end, weld at 60° to the bar axis.)*
+
+![Figure for this question.](diagram:inclined-plane)`,
           topicIds: ['u2-stress-at-point', 'u1-axial-stress'],
           answer: md`$\sigma=\dfrac{P}{A}=\dfrac{10\,000}{25(50)}=8$ MPa along the bar.
 
@@ -238,7 +248,9 @@ $$\sigma_n=\sigma\cos^2 30°=8(0.75)=6.0\ \text{MPa},\qquad \tau=\frac{\sigma}{2
           co: 'CO-2',
           prompt: md`The state of stress at a point in a member is shown on the element in Fig. 7. Determine the stress components acting on the plane AB.
 
-*(Fig. 7, as read: normal stresses 100 MPa and 50 MPa on the element faces, shear 28 MPa; plane AB at 30° to the face carrying 100 MPa.)*`,
+*(Fig. 7, as read: normal stresses 100 MPa and 50 MPa on the element faces, shear 28 MPa; plane AB at 30° to the face carrying 100 MPa.)*
+
+![Figure for this question.](diagram:qf-el-2022)`,
           topicIds: ['u2-plane-stress'],
           answer: md`Take $x$ normal to the 100 MPa face: $\sigma_x=100$, $\sigma_y=50$, $\tau_{xy}=28$ MPa (all positive, as in Gere Prob. 6.2-2), and the normal of AB at $\theta=30°$ counterclockwise.
 
@@ -270,7 +282,9 @@ If the faint “50” is Gere’s 80 MPa: $\sigma_{AB}=119.2$ MPa, $\tau_{AB}=5.
           co: 'CO-2',
           prompt: md`A thin ring is heated in oil 150°C above room temperature. In this condition, the ring just slips on a solid cylinder, as shown in the Fig. 8. Assuming the cylinder to be completely rigid, (i) determine the circumferential stress that develops in the ring upon cooling, and (ii) determine what bearing pressure develops between the ring and the cylinder. Let $\alpha=20\times10^{-6}$ deg C⁻¹ and $E=70$ GPa.
 
-*(Fig. 8: cylinder 200 mm diameter; ring 5 mm thick.)*`,
+*(Fig. 8: cylinder 200 mm diameter; ring 5 mm thick.)*
+
+![Figure for this question.](diagram:ring-2022)`,
           topicIds: ['u1-indeterminate', 'u6-thin'],
           answer: md`The rigid cylinder holds the ring at its hot size, so the whole thermal contraction is prevented:
 $$\varepsilon=\alpha\Delta T=20\times10^{-6}(150)=3\times10^{-3},\qquad \sigma=E\varepsilon=70\,000(3\times10^{-3})=210\ \text{MPa (tension)}$$

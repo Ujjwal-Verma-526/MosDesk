@@ -33,6 +33,8 @@ const fmt = (v: number) => {
 
 export function BeamDiagram({ spec, units = { F: 'kN', L: 'm' }, points = [], panels = ['load', 'sfd', 'bmd'], deflScale, label }: BeamDiagramProps) {
   const r = solveBeam(spec)
+  // a figure with only the loading is a question figure: the reactions are part of the answer
+  const loadOnly = panels.length === 1 && panels[0] === 'load'
   const sx = (x: number) => X0 + ((X1 - X0) * x) / spec.length
   const heights: Record<Panel, number> = { load: 150, sfd: 130, bmd: 130, defl: 120 }
   const shown = panels.filter((p) => p !== 'defl' || r.y)
@@ -44,7 +46,7 @@ export function BeamDiagram({ spec, units = { F: 'kN', L: 'm' }, points = [], pa
       {shown.map((p) => {
         const y = top
         top += heights[p]
-        if (p === 'load') return <LoadPanel key={p} spec={spec} r={r} sx={sx} y={y} units={units} points={points} />
+        if (p === 'load') return <LoadPanel key={p} spec={spec} r={r} sx={sx} y={y} units={units} points={points} loadOnly={loadOnly} />
         if (p === 'sfd')
           return <Graph key={p} y={y} h={heights[p]} xs={r.xs} vs={r.V} keyXs={keyXs} sx={sx} title={`Shear force (${units.F})`} unit={units.F} ink="cool" />
         if (p === 'bmd')
@@ -77,6 +79,7 @@ function LoadPanel({
   y,
   units,
   points,
+  loadOnly,
 }: {
   spec: BeamSpec
   r: ReturnType<typeof solveBeam>
@@ -84,6 +87,7 @@ function LoadPanel({
   y: number
   units: { F: string; L: string }
   points: { x: number; name: string }[]
+  loadOnly: boolean
 }) {
   const beamY = y + 62
   const marks = keyPositions(spec)
@@ -96,9 +100,11 @@ function LoadPanel({
       {r.reactions.map((re, i) => (
         <g key={i}>
           <SupportGlyph kind={re.kind} x={sx(re.x)} beamY={beamY} atRight={re.x > spec.length / 2} />
-          <T x={sx(re.x)} y={beamY + 50} size={11} ink="cool">
-            {`R = ${fmt(re.R)} ${units.F}${re.M ? `, M = ${fmt(re.M)} ${units.F}·${units.L}` : ''}`}
-          </T>
+          {!loadOnly && (
+            <T x={sx(re.x)} y={beamY + 50} size={11} ink="cool">
+              {`R = ${fmt(re.R)} ${units.F}${re.M ? `, M = ${fmt(re.M)} ${units.F}·${units.L}` : ''}`}
+            </T>
+          )}
         </g>
       ))}
       {points.map((p) => (

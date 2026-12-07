@@ -20,6 +20,7 @@ export function AxialBar({
   rightEnd,
   reactions,
   unit = 'N',
+  bare = false,
   label,
 }: {
   lengths: number[]
@@ -31,6 +32,8 @@ export function AxialBar({
   /** reaction texts at the left and right supports */
   reactions?: [string, string?]
   unit?: string
+  /** question figure: the bar and its loads only, no reactions or force diagram */
+  bare?: boolean
   label: string
 }) {
   const x0 = 70
@@ -43,7 +46,7 @@ export function AxialBar({
   const yN = 244
   const scale = 42 / maxF
   return (
-    <Sketch w={560} h={300} label={label}>
+    <Sketch w={560} h={bare ? 140 : 300} label={label}>
       <Wall x={x0 - 14} y={yBar - 40} w={14} h={80} />
       {rightEnd === 'fixed' && <Wall x={x1} y={yBar - 40} w={14} h={80} />}
       <rect x={x0} y={yBar - h / 2} width={x1 - x0} height={h} fill="var(--fill)" stroke={INK.ink} strokeWidth={1.5} />
@@ -58,12 +61,12 @@ export function AxialBar({
           </g>
         )
       })}
-      {reactions?.[0] && (
+      {!bare && reactions?.[0] && (
         <T x={x0 - 18} y={yBar + 58} anchor="start" size={13} ink="cool">
           {reactions[0]}
         </T>
       )}
-      {reactions?.[1] && (
+      {!bare && reactions?.[1] && (
         <T x={x1 + 16} y={yBar + 58} anchor="end" size={13} ink="cool">
           {reactions[1]}
         </T>
@@ -77,7 +80,8 @@ export function AxialBar({
         </g>
       ))}
 
-      {/* internal axial force diagram */}
+      {!bare && (
+        <>
       <T x={x0 - 8} y={yN - 70} anchor="start" size={12} bold>
         {`axial force N (${unit}), tension +`}
       </T>
@@ -103,6 +107,8 @@ export function AxialBar({
           </g>
         )
       })}
+        </>
+      )}
     </Sketch>
   )
 }
@@ -240,7 +246,7 @@ export function RingOnCylinder({ d, t, dT, sigma, p, label }: { d: string; t: st
  * at A and B, with links DC and EC carrying 1000 N at C. Every bar at 45°. Geometry taken as
  * A(0, 2a), B(0, 0), D(2a, 2a), E(2a, 0), C(3a, a); pin resultants from the solution.
  */
-export function CrossFrame({ label }: { label: string }) {
+export function CrossFrame({ label, bare = false }: { label: string; bare?: boolean }) {
   const a = 70
   const ox = 110
   const oy = 250
@@ -288,6 +294,8 @@ export function CrossFrame({ label }: { label: string }) {
       <T x={F[0] + 14} y={F[1] + 6} anchor="start" size={10} ink="muted">
         45°
       </T>
+      {!bare && (
+        <>
       <T x={420} y={70} anchor="start" size={12} bold>
         pin forces
       </T>
@@ -306,6 +314,8 @@ export function CrossFrame({ label }: { label: string }) {
       <T x={420} y={178} anchor="start" size={11} ink="muted">
         EC: 707 N (C)
       </T>
+        </>
+      )}
     </Sketch>
   )
 }
@@ -314,7 +324,7 @@ export function CrossFrame({ label }: { label: string }) {
  * Nov 2018 Q2(b), Pytel P5.6 in SI: the same 150 mm square section bent about z, first with
  * its sides parallel to z, then turned 45° so a diagonal lies on z. Stresses from the solution.
  */
-export function SquareOrientations({ label }: { label: string }) {
+export function SquareOrientations({ label, bare = false }: { label: string; bare?: boolean }) {
   const s = 110
   const cy = 150
   const ax = 140
@@ -333,6 +343,8 @@ export function SquareOrientations({ label }: { label: string }) {
           </T>
         </g>
       ))}
+      {!bare && (
+        <>
       <T x={ax} y={cy - s / 2 - 12} size={12} ink="heat">
         −42.7 MPa
       </T>
@@ -345,14 +357,16 @@ export function SquareOrientations({ label }: { label: string }) {
       <T x={bx} y={cy + h + 22} size={12} ink="cool">
         +60.3 MPa
       </T>
+        </>
+      )}
       <T x={ax} y={30} size={13} bold>
-        (a) c = 75 mm
+        {bare ? '(a) sides parallel to z' : '(a) c = 75 mm'}
       </T>
       <T x={bx} y={30} size={13} bold>
-        (b) c = 106.1 mm
+        {bare ? '(b) turned 45°' : '(b) c = 106.1 mm'}
       </T>
       <T x={280} y={288} size={11} ink="muted">
-        Same I = 42.2 × 10⁶ mm⁴; M = 24 kN·m (sagging): compression above z, tension below
+        {bare ? 'Square 150 mm; z is the neutral axis; M = 24 kN·m' : 'Same I = 42.2 × 10⁶ mm⁴; M = 24 kN·m (sagging): compression above z, tension below'}
       </T>
     </Sketch>
   )

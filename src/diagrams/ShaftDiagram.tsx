@@ -19,6 +19,8 @@ export interface ShaftDiagramProps {
   }
   points?: { x: number; name: string }[]
   panels?: ('shaft' | 'torque' | 'twist')[]
+  /** question figure: hide the computed stress and wall reaction */
+  bare?: boolean
   label: string
 }
 
@@ -27,7 +29,7 @@ const X0 = 60
 const X1 = 520
 const fmt = (v: number) => String(Number(v.toPrecision(4)))
 
-export function ShaftDiagram({ spec, show, points = [], panels = ['shaft', 'torque', 'twist'], label }: ShaftDiagramProps) {
+export function ShaftDiagram({ spec, show, points = [], panels = ['shaft', 'torque', 'twist'], bare = false, label }: ShaftDiagramProps) {
   const r = solveShaft(spec)
   const length = r.stations[r.stations.length - 1].x
   const sx = (x: number) => X0 + ((X1 - X0) * x) / length
@@ -40,7 +42,7 @@ export function ShaftDiagram({ spec, show, points = [], panels = ['shaft', 'torq
       {panels.map((p) => {
         const y = top
         top += heights[p]
-        if (p === 'shaft') return <ShaftPanel key={p} spec={spec} r={r} sx={sx} y={y} show={show} f={f} points={points} />
+        if (p === 'shaft') return <ShaftPanel key={p} spec={spec} r={r} sx={sx} y={y} show={show} f={f} points={points} bare={bare} />
         if (p === 'torque')
           return (
             <Steps
@@ -76,6 +78,7 @@ function ShaftPanel({
   show,
   f,
   points,
+  bare,
 }: {
   spec: ShaftSpec
   r: ReturnType<typeof solveShaft>
@@ -84,6 +87,7 @@ function ShaftPanel({
   show: ShaftDiagramProps['show']
   f: (k: keyof ShaftDiagramProps['show']) => number
   points: { x: number; name: string }[]
+  bare: boolean
 }) {
   const axis = y + 74
   const maxD = Math.max(...spec.segments.map((s) => s.d))
@@ -111,9 +115,11 @@ function ShaftPanel({
             <T x={(sx(s.x0) + sx(s.x1)) / 2} y={axis + 40} size={10} ink="muted">
               {`${seg.label ? `${seg.label}: ` : ''}d = ${fmt(seg.d * f('d'))}${seg.di ? `/${fmt(seg.di * f('d'))}` : ''} ${show.d.unit}`}
             </T>
-            <T x={(sx(s.x0) + sx(s.x1)) / 2} y={axis + 53} size={10} ink="heat">
-              {`τ_max = ${fmt(Math.abs(s.tauMax) * f('tau'))} ${show.tau.unit}`}
-            </T>
+            {!bare && (
+              <T x={(sx(s.x0) + sx(s.x1)) / 2} y={axis + 53} size={10} ink="heat">
+                {`τ_max = ${fmt(Math.abs(s.tauMax) * f('tau'))} ${show.tau.unit}`}
+              </T>
+            )}
             {/* length dimension */}
             <Arrow x1={sx(s.x0)} y1={axis + 70} x2={sx(s.x1)} y2={axis + 70} ink="faint" width={1} both />
             <T x={(sx(s.x0) + sx(s.x1)) / 2} y={axis + 66} size={10} ink="muted">
@@ -128,9 +134,11 @@ function ShaftPanel({
         return (
           <g key={w.side}>
             <rect x={w.side === 'left' ? x - 12 : x} y={axis - 36} width={12} height={72} fill="url(#fd-hatch)" stroke={INK.muted} strokeWidth={1} />
-            <T x={x + dir * 6} y={axis - 42} size={10} ink="cool" anchor={w.side === 'left' ? 'start' : 'end'}>
-              {`T = ${fmt(Math.abs(w.R) * f('T'))} ${show.T.unit}`}
-            </T>
+            {!bare && (
+              <T x={x + dir * 6} y={axis - 42} size={10} ink="cool" anchor={w.side === 'left' ? 'start' : 'end'}>
+                {`T = ${fmt(Math.abs(w.R) * f('T'))} ${show.T.unit}`}
+              </T>
+            )}
           </g>
         )
       })}

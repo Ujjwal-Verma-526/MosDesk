@@ -439,6 +439,86 @@ const defs: Record<string, Def> = {
   ]),
   'mohr-2022-q4b': mohr('Mohr’s circle, Nov 2022 Q4 b', 'u2-plane-stress', 'σx = 100, σy = 50, τxy = 28 MPa with plane AB at 30°: σ = 111.7, τ = −7.7 MPa.', { s: { sx: 100, sy: 50, txy: 28 }, unit: 'MPa', rotate: 30 }),
 
+  /* ---- Question figures: the setup only, no answers (used inside the paper questions) ---- */
+  'qf-beam-2018-q1b': beam('Fig. 2 of Nov 2018: overhanging beam', 'u3-sfd-bmd', 'Overhanging beam ABC: 200 kN at the free end A, pin at B (4 m from A), roller at C (10 m from B), 120 kN/m over BC.', {
+    spec: { length: 14, supports: [{ kind: 'pin', x: 4 }, { kind: 'roller', x: 14 }], loads: [{ kind: 'point', x: 0, P: 200 }, { kind: 'udl', x1: 4, x2: 14, w: 120 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 4, name: 'B' }, { x: 14, name: 'C' }],
+    panels: ['load'],
+  }),
+  'qf-beam-2018-q3a': beam('Fig. 5 of Nov 2018: cantilever with a UDL', 'u3-deflection', 'Cantilever AB of length L, built in at A, with w per unit length over the whole length.', {
+    spec: { length: 1, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'udl', x1: 0, x2: 1, w: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'B' }],
+    panels: ['load'],
+  }),
+  'qf-beam-2019': beam('Fig. 3 of Nov 2019: overhanging beam', 'u3-sfd-bmd', 'Pin at A, roller at B (2 m), overhang BC of 1 m with 1 kN at the free end C.', {
+    spec: { length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 2 }], loads: [{ kind: 'point', x: 3, P: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 2, name: 'B' }, { x: 3, name: 'C' }],
+    panels: ['load'],
+  }),
+  'qf-bent-2022': beam('Fig. 2 of Nov 2022: bent bracket (horizontal projection)', 'u3-sfd-bmd', 'Horizontal projection of the bracket: 50 N at the arm’s tip and at the right end, pin 200 mm and roller 400 mm from the tip.', {
+    spec: { length: 0.6, supports: [{ kind: 'pin', x: 0.2 }, { kind: 'roller', x: 0.4 }], loads: [{ kind: 'point', x: 0, P: 50 }, { kind: 'point', x: 0.6, P: 50 }] },
+    units: { F: 'N', L: 'm' },
+    points: [{ x: 0, name: 'tip' }, { x: 0.2, name: 'J' }, { x: 0.4, name: 'R' }, { x: 0.6, name: 'E' }],
+    panels: ['load'],
+  }),
+  'qf-beam-2024': beam('Fig. 3 of Nov 2024: cantilever with a UDL', 'u3-sfd-bmd', 'Cantilever 2 m, built in at the left, free end A, carrying 1 kN/m over its whole length.', {
+    spec: { length: 2, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'udl', x1: 0, x2: 2, w: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'wall' }, { x: 2, name: 'A' }],
+    panels: ['load'],
+  }),
+  'qf-beam-2025-q3': beam('Dec 2025 Q3: simply supported beam', 'u3-sfd-bmd', 'Simply supported beam ABCD, 7 m, with 14 kN at B and 28 kN at C.', {
+    spec: { length: 7, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 7 }], loads: [{ kind: 'point', x: 2, P: 14 }, { kind: 'point', x: 5, P: 28 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 2, name: 'B' }, { x: 5, name: 'C' }, { x: 7, name: 'D' }],
+    panels: ['load'],
+  }),
+  'qf-beam-2025-q4': beam('Dec 2025 Q4: beam with a couple', 'u3-sfd-bmd', 'Pin at A, clockwise 5 kN·m couple at B, 2 kN at C, roller at D; 1 m spacing.', {
+    spec: { length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'moment', x: 1, M: -5 }, { kind: 'point', x: 2, P: 2 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'B' }, { x: 2, name: 'C' }, { x: 3, name: 'D' }],
+    panels: ['load'],
+  }),
+  'qf-beam-2025-q5': beam('Dec 2025 Q5: partial UDL', 'u3-sfd-bmd', 'Simply supported beam AC of 3 m with w0 over the last 2 m (B to C).', {
+    spec: { length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'udl', x1: 1, x2: 3, w: 1 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 1, name: 'B' }, { x: 3, name: 'C' }],
+    panels: ['load'],
+  }),
+  'qf-beam-2025-q6': beam('Dec 2025 Q6: wood beam with an off-centre load', 'u3-deflection', 'Simply supported beam ABC: 300 N at B, 2 m from A; BC = 1 m.', {
+    spec: { length: 3, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3 }], loads: [{ kind: 'point', x: 2, P: 300 }] },
+    units: { F: 'N', L: 'm' },
+    points: [{ x: 0, name: 'A' }, { x: 2, name: 'B' }, { x: 3, name: 'C' }],
+    panels: ['load'],
+  }),
+  'qf-beam-2025-q7': beam('Dec 2025 Q7: beam with end couples', 'u3-deflection', 'Simply supported span 3.6 m with clockwise couples of 9.6 kN·m at the left end and 6.6 kN·m at the right end.', {
+    spec: { length: 3.6, supports: [{ kind: 'pin', x: 0 }, { kind: 'roller', x: 3.6 }], loads: [{ kind: 'moment', x: 0, M: -9.6 }, { kind: 'moment', x: 3.6, M: -6.6 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 3.6, name: 'B' }],
+    panels: ['load'],
+  }),
+  'qf-shaft-2018': shaft('Fig. 1 of Nov 2018: shaft with two torques', 'u4-circular-shafts', '60 mm steel shaft built in at C, 1600 N·m at B (1.5 m from C) and 3600 N·m, opposite sense, at the free end A (2.5 m beyond B).', {
+    spec: { segments: [{ length: 1.5, d: 0.06, G: 80e9 }, { length: 2.5, d: 0.06, G: 80e9 }], torques: [{ x: 1.5, T: -1600 }, { x: 4, T: 3600 }], fixed: 'left' },
+    show: SI_SHAFT,
+    points: [{ x: 0, name: 'C' }, { x: 1.5, name: 'B' }, { x: 4, name: 'A' }],
+    panels: ['shaft'],
+    bare: true,
+  }),
+  'qf-frame-2019': sketch('Fig. 1 of Nov 2019: crossed-bar frame', 'u1-axial-stress', 'AE and BD cross at their mid-points F; links DC and EC carry 1000 N at C; every bar at 45°.', ({ label }) => <CrossFrame label={label} bare />),
+  'qf-square-2018': sketch('Fig. 4 of Nov 2018: square section, two orientations', 'u3-bending-stress', '150 mm square beam bent about z: (a) sides parallel to z, (b) turned 45°.', ({ label }) => <SquareOrientations label={label} bare />),
+  'qf-bar-2019': { title: 'Fig. 2 of Nov 2019: bar fixed at both ends', topicId: 'u1-energy', kind: 'computed', caption: 'Bar fixed at both ends, two 1 m lengths, A = 1 cm², 1 kN acting at the middle.', Render: () => (
+    <AxialBar lengths={[1, 1]} lengthText={['1 m', '1 m']} loads={[{ node: 1, text: '1 kN', dir: 1 }]} force={[1, 1]} rightEnd="fixed" bare label="Bar fixed at both ends with 1 kN at its middle." />
+  ) },
+  'qf-bar-2024': { title: 'Fig. 1 of Nov 2024: bar fixed at one end', topicId: 'u1-strain', kind: 'computed', caption: 'Bar fixed at the left, two 1 m lengths, A = 1 cm², 1 kN acting at the middle.', Render: () => (
+    <AxialBar lengths={[1, 1]} lengthText={['1 m', '1 m']} loads={[{ node: 1, text: '1 kN', dir: 1 }]} force={[1, 1]} rightEnd="free" bare label="Bar fixed at the left with 1 kN at its middle." />
+  ) },
+  'qf-el-2018': elements('Fig. 7 of Nov 2018: stress element', 'u2-plane-stress', 'Element with σx = 30, σy = 60, τxy = 40 MPa; x′ is 30° counterclockwise from x.', { sx: 30, sy: 60, txy: 40 }, 'MPa', [{ deg: 0, title: 'given' }]),
+  'qf-el-2019': elements('Fig. 4 of Nov 2019: stress element', 'u2-plane-stress', 'Element with σxx = 50, σyy = 100, τxy = 25 MPa.', { sx: 50, sy: 100, txy: 25 }, 'MPa', [{ deg: 0, title: 'given' }]),
+  'qf-el-2022': elements('Fig. 7 of Nov 2022: stress element', 'u2-plane-stress', 'Element with 100 MPa, 50 MPa and 28 MPa shear as read from the paper.', { sx: 100, sy: 50, txy: 28 }, 'MPa', [{ deg: 0, title: 'given' }]),
+
   /* ---- Unit 1: strain, compound bars, temperature, strain energy, impact ---- */
   'stress-strain': book('fig-2-3', 'Stress–strain diagram of mild steel', 'u1-strain', 'Pytel Fig. 2.3', 'Stress–strain diagram from the standard tension test on a structural steel specimen: proportional limit, elastic limit, yield point, ultimate strength, nominal and true rupture strength.'),
   'offset-yield': book('fig-2-5', 'Yield stress by the 0.2 % offset method', 'u1-strain', 'Pytel Fig. 2.5', 'Determining the yield point of a material with no clear yield by the 0.2 % offset method.'),

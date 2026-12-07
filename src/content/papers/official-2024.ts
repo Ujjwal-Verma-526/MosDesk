@@ -35,7 +35,9 @@ export const PAPER_2024: Paper = {
           level: 'L2',
           prompt: md`For the bar shown in Fig. 1, find the change in length when $E=210$ G Pa. Find the strain energy stored in the bar.
 
-*(Fig. 1: a bar of two 1 m lengths, $A=1$ cm², with 1 kN acting axially at the middle.)*`,
+*(Fig. 1: a bar of two 1 m lengths, $A=1$ cm², with 1 kN acting axially at the middle.)*
+
+![Figure for this question.](diagram:qf-bar-2024)`,
           topicIds: ['u1-strain', 'u1-energy'],
           answer: md`The figure does not show the supports clearly; take the left end fixed and the right end free.
 
@@ -97,7 +99,9 @@ $$\delta=\frac{F_{st}L}{E_{st}A}=\frac{600(1)}{210\times10^9(5\times10^{-4})}=5.
           level: 'L1',
           prompt: md`Draw shear force and bending moment diagrams for the beam shown in Fig.3. Find reactions.
 
-*(Fig. 3: cantilever 2 m long, built in at the left, free end A at the right, carrying 1 kN/m over its whole length; section 10 mm wide × 20 mm deep.)*`,
+*(Fig. 3: cantilever 2 m long, built in at the left, free end A at the right, carrying 1 kN/m over its whole length; section 10 mm wide × 20 mm deep.)*
+
+![Figure for this question.](diagram:qf-beam-2024)`,
           topicIds: ['u3-sfd-bmd'],
           answer: md`**Reactions at the wall:** $R=wL=1(2)=2$ kN upward; $M_{wall}=\dfrac{wL^2}{2}=2$ kN·m (hogging).
 
