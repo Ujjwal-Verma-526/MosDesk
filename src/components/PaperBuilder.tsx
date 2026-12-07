@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FileText, Sparkles, Trash2 } from 'lucide-react'
+import { FileText, History, Sparkles, Trash2 } from 'lucide-react'
 import { UNITS, topicsOfUnit } from '../content'
 import { topicFrequencies } from '../content/papers/analysis'
 import { paperScore } from '../content/papers'
-import { buildCustomPaper } from '../lib/paperGen'
+import { buildCustomPaper, buildPyqPaper, pyqHits } from '../lib/paperGen'
 import { addCustomPaper, removeCustomPaper, useCustomPapers } from '../lib/customPapers'
 import { useStore } from '../lib/store'
 import { btn } from './ui'
@@ -53,6 +53,21 @@ export function PaperBuilder() {
   const asked = (min: number) => allIds.filter((id) => (freq.get(id)?.papers ?? 0) >= min)
 
   const preview = useMemo(() => buildCustomPaper(picked, 1, 'preview', ''), [picked])
+
+  const pyq = useMemo(() => {
+    const hits = pyqHits(picked)
+    return { count: hits.length, marks: hits.reduce((s, h) => s + h.part.marks, 0) }
+  }, [picked])
+
+  const createPyq = () => {
+    const stamp = Date.now()
+    const id = `custom-${stamp.toString(36)}`
+    const when = new Date(stamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })
+    const made = buildPyqPaper(picked, id, when)
+    if (!made) return
+    addCustomPaper(made.paper)
+    navigate(`/papers/${id}`)
+  }
 
   const create = () => {
     const stamp = Date.now()
@@ -140,6 +155,16 @@ export function PaperBuilder() {
               ? `${picked.length} topic${picked.length === 1 ? '' : 's'}: ${preview.questionCount} question${preview.questionCount === 1 ? '' : 's'}, answer any ${preview.attempt}, ${preview.maxMarks} marks.`
               : 'Pick at least one topic.'}
             {preview && preview.questionCount < 4 && picked.length > 0 ? ' Pick more topics for a fuller paper.' : ''}
+          </span>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button type="button" className={btn.secondary} onClick={createPyq} disabled={pyq.count === 0}>
+            <History size={14} aria-hidden /> Past-year questions only
+          </button>
+          <span className="text-sm text-ink-2">
+            {pyq.count > 0
+              ? `Every official question on these topics: ${pyq.count} question${pyq.count === 1 ? '' : 's'}, ${pyq.marks} marks, with the original marks and model answers.`
+              : 'No official question has been asked on the topics ticked.'}
           </span>
         </div>
       </section>

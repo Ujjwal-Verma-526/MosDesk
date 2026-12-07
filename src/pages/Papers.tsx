@@ -225,7 +225,7 @@ function PaperSheet({ paper, locked, showAll }: { paper: Paper; locked: boolean;
       <header className="border-b border-rule px-5 py-6 text-center sm:px-8">
         <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
           <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${paper.kind === 'official' ? 'border-cool/50 text-cool' : 'border-dashed border-rule-strong text-muted'}`}>
-            {paper.custom ? 'Your predicted paper' : PAPER_KIND_META[paper.kind].label}
+            {paper.pyq ? 'Past-year questions' : paper.custom ? 'Your predicted paper' : PAPER_KIND_META[paper.kind].label}
           </span>
         </div>
         <div className="num text-[12px] uppercase tracking-[0.12em] text-muted">
@@ -320,7 +320,7 @@ function PartBlock({ part, locked, showAll }: { part: PaperPart; locked: boolean
             </Link>
           ) : null
         })}
-        {part.basis && <span className="num text-[11px] text-muted">built from {part.basis}</span>}
+        {part.basis && <span className="num text-[11px] text-muted">{part.basis.startsWith('asked in') ? part.basis : `built from ${part.basis}`}</span>}
         {part.bookRef && <span className="num text-[11px] text-muted">from {part.bookRef}</span>}
         {awarded !== undefined && (
           <span className="num text-[12px] font-medium text-ok">

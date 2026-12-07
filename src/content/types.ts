@@ -280,6 +280,8 @@ export interface Paper {
   sourceFile?: string
   /** a paper the student created from chosen topics; kept in the browser, not in the content files */
   custom?: boolean
+  /** a created paper made only of past-year questions, answered in full; each part keeps its own marks */
+  pyq?: boolean
   /** the topics a created paper was built from */
   topicIds?: string[]
 }

@@ -80,7 +80,7 @@ function attemptAnyScore(paper: Paper, marks: Record<string, number>, attempt: n
  * last part and its alternative counts, because a candidate answers one of them.
  */
 export function paperScore(paper: Paper, marks: Record<string, number>): { awarded: number; marked: number; max: number } {
-  if (paper.format) return attemptAnyScore(paper, marks, paper.format.attempt)
+  if (paper.format && !paper.pyq) return attemptAnyScore(paper, marks, paper.format.attempt)
   let awarded = 0
   let marked = 0
   let max = 0

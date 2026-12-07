@@ -256,3 +256,66 @@ export function buildCustomPaper(topicIds: string[], seed: number, id: string, c
   }
   return { paper, questionCount: questions.length, attempt, maxMarks }
 }
+
+/** one past-year part that matches the chosen topics, with the paper it came from */
+export interface PyqHit {
+  paperTitle: string
+  questionNumber: number
+  part: PaperPart
+}
+
+/** Every part of every official paper that tests at least one of the chosen topics, newest paper first. */
+export function pyqHits(topicIds: string[]): PyqHit[] {
+  const wanted = new Set(topicIds)
+  const hits: PyqHit[] = []
+  const official = PAPERS.filter((p) => p.kind === 'official')
+  for (const paper of official) {
+    for (const q of paper.questions) {
+      for (const part of q.orPart ? [...q.parts, q.orPart] : q.parts) {
+        if (part.topicIds.some((t) => wanted.has(t))) hits.push({ paperTitle: paper.title, questionNumber: q.number, part })
+      }
+    }
+  }
+  return hits
+}
+
+/**
+ * A paper made only of past-year questions: every official part on the chosen topics, however many there
+ * are. Each part keeps its own marks, wording, model answer and marking scheme; the student answers all of them.
+ */
+export function buildPyqPaper(topicIds: string[], id: string, createdAt: string): GeneratedPaper | null {
+  const topics = topicIds.map((t) => getTopic(t)).filter((t): t is Topic => t !== undefined)
+  const hits = pyqHits(topics.map((t) => t.id))
+  if (hits.length === 0) return null
+  const order = new Map(TOPICS.map((t, i) => [t.id, i]))
+  const firstTopic = (h: PyqHit) => Math.min(...h.part.topicIds.map((t) => order.get(t) ?? 999))
+  // follow the syllabus order, keeping the newest paper first inside a topic (hits are already newest first)
+  const sorted = [...hits].sort((a, b) => firstTopic(a) - firstTopic(b))
+  const questions: PaperQuestion[] = sorted.map((h, i) => ({
+    number: i + 1,
+    parts: [{ ...h.part, id: `${id}-${h.part.id}`, label: '', basis: `asked in ${h.paperTitle}, Q${h.questionNumber}${h.part.label ? ` (${h.part.label})` : ''}` }],
+  }))
+  const maxMarks = questions.reduce((s, q) => s + q.parts[0].marks, 0)
+  const format: PaperFormat = {
+    attempt: questions.length,
+    maxMarks,
+    semester: 'Third Semester',
+    programme: 'B.Tech.',
+    exam: 'PAST-YEAR QUESTIONS',
+    course: 'ME-201 MECHANICS OF SOLIDS',
+    note: [`Answer all ${questions.length} questions.`, 'Every question is a real past-year part on the topics you chose, with its original marks.'],
+  }
+  const paper: Paper = {
+    id,
+    kind: 'predicted',
+    custom: true,
+    pyq: true,
+    topicIds: topics.map((t) => t.id),
+    title: `Past-year questions (${topics.length} topic${topics.length === 1 ? '' : 's'})`,
+    session: createdAt,
+    blurb: `${questions.length} real question${questions.length === 1 ? '' : 's'} from the official papers on ${topics.length} topic${topics.length === 1 ? '' : 's'}, ${maxMarks} marks.`,
+    format,
+    questions,
+  }
+  return { paper, questionCount: questions.length, attempt: questions.length, maxMarks }
+}
