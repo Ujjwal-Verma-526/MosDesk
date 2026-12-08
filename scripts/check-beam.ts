@@ -7,6 +7,8 @@ import { analyse, stepsFor } from '../src/lib/beamSteps'
 import { SFD_PROBLEMS } from '../src/content/sfdbmd'
 import { torsionSteps, designResult, capacityResult } from '../src/lib/torsionSteps'
 import { TORSION_PYQ, TORSION_PRACTICE } from '../src/content/torsion'
+import { mohrSteps } from '../src/lib/mohrSteps'
+import { MOHR_PYQ, MOHR_PRACTICE } from '../src/content/mohr'
 import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
 import { solveShaft } from '../src/lib/shaft'
 import { absMaxShear, equivalentStresses, hookeStrain, principal, transform } from '../src/lib/mohr'
@@ -255,6 +257,19 @@ for (const p of SFD_PROBLEMS) {
     if (st.length < 4 || st.some((s) => /NaN|undefined|Infinity/.test(s.body))) {
       failures++
       console.log(`FAIL torsion steps for ${p.id}`)
+    }
+  }
+}
+/* Mohr section: printed paper answers, and every problem generates its steps */
+{
+  const st22 = mohrSteps(MOHR_PYQ.find((p) => p.id === 'm-2022-q4b')!.data)
+  const ab = st22.find((s) => s.title.startsWith('Stresses on plane AB'))!.body
+  if (!/111\.7/.test(ab) || !/-7\.651/.test(ab)) { failures++; console.log('FAIL mohr Nov 2022 Q4b: plane AB should be 111.7, -7.65') } else console.log('ok   mohr Nov 2022 Q4b plane AB 111.7 / -7.65')
+  for (const p of [...MOHR_PYQ, ...MOHR_PRACTICE]) {
+    const st = mohrSteps(p.data)
+    if (st.length < 7 || st.some((s) => /NaN|undefined|Infinity|—/.test(s.body)) || st.some((s) => !s.figure && !/Centre|Principal stresses/.test(s.title))) {
+      failures++
+      console.log(`FAIL mohr steps for ${p.id}`)
     }
   }
 }

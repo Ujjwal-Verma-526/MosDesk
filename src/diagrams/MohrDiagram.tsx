@@ -31,7 +31,7 @@ export function MohrDiagram({ s, unit, rotate, threeD = false, axes = { s: 'σ',
   const H = 300
   const padL = 40
   const padR = 40
-  const top = 30
+  const top = 44
   const bottom = 34
   const lo = Math.min(0, p.s2)
   const hi = Math.max(0, p.s1)
@@ -55,6 +55,10 @@ export function MohrDiagram({ s, unit, rotate, threeD = false, axes = { s: 'σ',
     const dx = x - X(p.c)
     const dy = y - oy
     const n = Math.hypot(dx, dy) || 1
+    // on the σ-axis: below it (the principal labels sit above); keep clear of the side edges
+    if (Math.abs(dy) < 6) return { x, y: y + 18, anchor: (x > W - 90 ? 'end' : x < 90 ? 'start' : 'middle') as 'start' | 'end' | 'middle' }
+    // at the top or bottom of the circle: to the side (the τmax label and the footer are above/below)
+    if (Math.abs(dx) < 0.35 * n) return { x: x + 10, y: y + (dy < 0 ? -4 : 12), anchor: 'start' as const }
     return { x: x + (dx / n) * 14, y: y + (dy / n) * 14 + 4, anchor: (dx > 4 ? 'start' : dx < -4 ? 'end' : 'middle') as 'start' | 'end' | 'middle' }
   }
   const lx = outside(px.x, px.y)
@@ -69,7 +73,7 @@ export function MohrDiagram({ s, unit, rotate, threeD = false, axes = { s: 'σ',
       {/* axes */}
       <Arrow x1={10} y1={oy} x2={W - 8} y2={oy} ink="faint" width={1} />
       <Arrow x1={X(0)} y1={H - 6} x2={X(0)} y2={8} ink="faint" width={1} />
-      <T x={W - 10} y={oy - 6} anchor="end" size={11} ink="muted">
+      <T x={W - 10} y={H - 24} anchor="end" size={11} ink="muted">
         {`${axes.s} (${unit})`}
       </T>
       <T x={X(0) + 6} y={16} anchor="start" size={11} ink="muted">
@@ -101,7 +105,7 @@ export function MohrDiagram({ s, unit, rotate, threeD = false, axes = { s: 'σ',
         {`${axes.s}_2 = ${fmt(p.s2)}`}
       </T>
       <line x1={X(p.c)} y1={Y(p.R)} x2={X(p.c)} y2={Y(-p.R)} stroke={INK.faint} strokeWidth={1} strokeDasharray="3 3" />
-      <T x={X(p.c) + 5} y={Y(p.R) - 5} anchor="start" size={10} ink="cool">
+      <T x={X(p.c)} y={Y(p.R) + 16} anchor="middle" size={10} ink="cool">
         {axes.t === 'τ' ? `τ_max = R = ${fmt(p.R)}` : `R = ${fmt(p.R)}`}
       </T>
       {p.R > 0 && Math.abs(twoTheta1) > 1 && (
@@ -223,13 +227,10 @@ function Element({ cx, cy, e, unit }: { cx: number; cy: number; e: ElementSpec; 
         <g>
           <line x1={cx} y1={cy} x2={cx + 64} y2={cy} stroke={INK.faint} strokeWidth={1} strokeDasharray="3 3" />
           <Line d={sample((t) => [cx + 50 * Math.cos(t), cy - 50 * Math.sin(t)], 0, th, 16)} ink="muted" width={1} />
-          <T x={cx + 58 * Math.cos(th / 2) + 4} y={cy - 58 * Math.sin(th / 2) + 4} anchor="start" size={10} ink="muted">
-            {`${fmt(e.deg ?? 0)}°`}
-          </T>
         </g>
       )}
       <T x={cx} y={cy + 86} size={10} ink="muted">
-        {`${e.title} (${unit})`}
+        {`${e.title}${Math.abs(e.deg ?? 0) > 0.05 && !e.title.includes('°') ? `, θ = ${fmt(e.deg ?? 0)}°` : ''} (${unit})`}
       </T>
     </g>
   )
