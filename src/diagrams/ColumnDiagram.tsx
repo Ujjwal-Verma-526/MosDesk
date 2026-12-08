@@ -46,7 +46,7 @@ export function ColumnModes({ ends, label }: { ends: EndCondition[]; label: stri
   const w = 140
   const W = Math.max(ends.length * w + 20, 300)
   return (
-    <Sketch w={W} h={326} label={label}>
+    <Sketch w={W} h={332} label={label}>
       {ends.map((end, i) => {
         const x0 = 10 + w * i + w / 2
         const amp = 26
@@ -82,7 +82,7 @@ export function ColumnModes({ ends, label }: { ends: EndCondition[]; label: stri
             <T x={x0} y={BOT + 60} size={13} ink="muted">
               {`L_e = ${K === 1 ? 'L' : `${K}L`}`}
             </T>
-            <T x={x0} y={BOT + 78} size={13} ink="muted">
+            <T x={x0} y={BOT + 82} size={13} ink="muted">
               {`P_cr ${K === 0.7 ? '≈ 2π²EI/L²' : `= ${K === 1 ? 'π²EI/L²' : K === 2 ? 'π²EI/4L²' : '4π²EI/L²'}`}`}
             </T>
           </g>

@@ -28,9 +28,20 @@ export interface StepProblem {
   names: Station[]
 }
 
+/** the figure drawn for a step: which panels, and what to mark on them */
+export interface StepFigure {
+  panels: ('load' | 'sfd' | 'bmd')[]
+  reactions?: boolean
+  cuts?: number[]
+  highlight?: [number, number]
+  marks?: { x: number; text: string }[]
+  caption: string
+}
+
 export interface Step {
   title: string
   body: string
+  figure: StepFigure
 }
 
 /** Piece of V(x) and M(x) on one segment: V = v0 + v1 x, M = m0 + m1 x + m2 x². */
@@ -323,15 +334,21 @@ export function stepsFor(p: StepProblem): Step[] {
   steps.push({
     title: 'Read the problem and draw the beam',
     body: [
-      `Beam length $${fmt(spec.length)}\\ ${unitL(units)}$. Mark a letter at every support, every load and both ends (the figure above does this). The loads are:`,
+      `Beam length $${fmt(spec.length)}\\ ${unitL(units)}$. Mark a letter at every support, every load and both ends (as in the figure). The loads are:`,
       describeLoads(p)
         .map((t) => `- ${t}`)
         .join('\n'),
       `**Sign convention used throughout.** Take the *left* part of the beam as the free body. Shear force $V$ is the sum of the upward forces on that left part (so $V$ is positive when the left part is pushed up). Bending moment $M$ is positive when it makes the beam **sag** (concave up, tension at the bottom): upward forces on the left part make it positive, downward loads make it negative.`,
     ].join('\n\n'),
+    figure: { panels: ['load'], reactions: false, caption: 'The beam as set: the loads, the supports and the lengths.' },
   })
 
-  steps.push({ title: 'Find the support reactions', body: reactionStep(p) })
+  const inner = a.segs.slice(1).map((sg) => sg.a)
+  steps.push({
+    title: 'Find the support reactions',
+    body: reactionStep(p),
+    figure: { panels: ['load'], reactions: true, caption: 'Free body of the whole beam: the reactions found in this step are printed under the supports.' },
+  })
 
   const segNames = a.segs.map((s) => `${nameAt(names, s.a)}${nameAt(names, s.b)}`)
   steps.push({
@@ -339,6 +356,12 @@ export function stepsFor(p: StepProblem): Step[] {
     body: `$V$ and $M$ follow a different equation wherever a load, a couple or a support occurs. Cut the beam at every such point. Here that gives **${a.segs.length} segment${a.segs.length === 1 ? '' : 's'}**: ${a.segs
       .map((s, i) => `${segNames[i]} ($${fmt(s.a)}\\le x\\le${fmt(s.b)}$)`)
       .join(', ')}. Measure $x$ from the left end of the beam.`,
+    figure: {
+      panels: ['load'],
+      reactions: true,
+      cuts: inner,
+      caption: `The beam cut at every load, couple and support (dashed lines): ${a.segs.length} segment${a.segs.length === 1 ? '' : 's'}.`,
+    },
   })
 
   a.segs.forEach((s, i) => {
@@ -362,6 +385,13 @@ export function stepsFor(p: StepProblem): Step[] {
         `Evaluate at the two ends: at $x=${fmt(s.a)}$, $V=${fmt(vA)}\\ ${FU}$ and $M=${fmt(mA)}\\ ${MU}$; at $x=${fmt(s.b)}$, $V=${fmt(vB)}\\ ${FU}$ and $M=${fmt(mB)}\\ ${MU}$.`,
         `Shape: $V$ is ${shapeV}; $M$ is ${shapeM}.`,
       ].join('\n\n'),
+      figure: {
+        panels: ['load', 'sfd', 'bmd'],
+        reactions: true,
+        highlight: [s.a, s.b],
+        marks: [{ x: (s.a + s.b) / 2, text: 'section x' }],
+        caption: `Segment ${segNames[i]} is shaded. The section at x cuts it; the part to its left gives V(x) and M(x), and the shaded stretch of the SFD and BMD is what those two equations draw.`,
+      },
     })
   })
 
@@ -377,6 +407,7 @@ export function stepsFor(p: StepProblem): Step[] {
   })
   steps.push({
     title: 'Table of values at every section',
+    figure: { panels: ['load', 'sfd', 'bmd'], reactions: true, cuts: inner, caption: 'The table values at every section (dashed lines), read off the SFD and BMD.' },
     body: `Values in ${units.F} and ${units.F}·${units.L}. "Just left" and "just right" differ where a concentrated load or couple acts.\n\n${header}\n${rows}\n\n${jumps.length ? `Jumps: ${jumps.join('; ')}.` : 'There are no jumps: no concentrated loads or couples act inside the beam.'}`,
   })
 
@@ -393,13 +424,29 @@ export function stepsFor(p: StepProblem): Step[] {
       (a.hog.M < -1e-9 ? ` **Largest hogging moment:** $${fmt(a.hog.M)}\\ ${MU}$ at $x=${fmt(a.hog.x)}\\ ${unitL(units)}$.` : ' There is no hogging moment.'),
   )
   maxLines.push(`**Largest shear force:** $|V|_{max}=${absFmt(a.maxAbsV.V)}\\ ${FU}$ at $x=${fmt(a.maxAbsV.x)}\\ ${unitL(units)}$.`)
-  steps.push({ title: 'Maximum shear force and bending moment', body: maxLines.join('\n\n') })
+  const maxMarks: { x: number; text: string }[] = a.zeroV.map((z) => ({ x: z.x, text: `V = 0, M = ${fmt(z.M)}` }))
+  const addMark = (x: number, text: string) => {
+    if (!maxMarks.some((m) => Math.abs(m.x - x) < 1e-6)) maxMarks.push({ x, text })
+  }
+  if (a.sag.M > 1e-9) addMark(a.sag.x, `max sagging ${fmt(a.sag.M)}`)
+  if (a.hog.M < -1e-9) addMark(a.hog.x, `max hogging ${fmt(a.hog.M)}`)
+  steps.push({
+    title: 'Maximum shear force and bending moment',
+    body: maxLines.join('\n\n'),
+    figure: { panels: ['sfd', 'bmd'], marks: maxMarks, caption: 'Where the shear force passes through zero the bending moment peaks. The largest moments are marked.' },
+  })
 
   steps.push({
     title: 'Point of contraflexure',
     body: a.contra.length
       ? `The bending moment changes sign (the curvature of the beam reverses) at $x=${a.contra.map((c) => fmt(c)).join('$ and $x=')}\\ ${unitL(units)}$. Found by solving $M(x)=0$ in the segment where $M$ changes sign.`
       : 'The bending moment never changes sign, so there is **no point of contraflexure**: the beam bends one way only.',
+    figure: {
+      panels: ['load', 'bmd'],
+      reactions: true,
+      marks: a.contra.map((c) => ({ x: c, text: `M = 0 at x = ${fmt(c)}` })),
+      caption: a.contra.length ? 'The BMD crosses zero at the marked point: the beam changes between hogging and sagging there.' : 'The BMD stays on one side of the axis: no point of contraflexure.',
+    },
   })
 
   steps.push({
@@ -407,10 +454,11 @@ export function stepsFor(p: StepProblem): Step[] {
     body: [
       'Plot the values: draw the load diagram, then the SFD underneath it with the same $x$-scale, then the BMD. The figure below is computed from these equations.',
       '**Checks:**',
-      `- The SFD must close to zero at the right end. ${Math.abs(a.table[a.table.length - 1].vL ?? 0) < 1e-9 ? 'Here $V$ is already zero at the right end.' : `Just left of the right end $V=${fmt(a.table[a.table.length - 1].vL ?? 0)}\ ${FU}$, and the load or reaction at that end ($${fmt(-(a.table[a.table.length - 1].vL ?? 0))}\ ${FU}$) brings it back to zero.`}`,
+      `- The SFD must close to zero at the right end. ${Math.abs(a.table[a.table.length - 1].vL ?? 0) < 1e-9 ? 'Here $V$ is already zero at the right end.' : `Just left of the right end $V=${fmt(a.table[a.table.length - 1].vL ?? 0)}\\ ${FU}$, and the ${(a.table[a.table.length - 1].vL ?? 0) < 0 ? 'upward' : 'downward'} force of $${absFmt(a.table[a.table.length - 1].vL ?? 0)}\\ ${FU}$ at that end (the ${(a.table[a.table.length - 1].vL ?? 0) < 0 ? 'reaction' : 'end load'}) brings it back to zero.`}`,
       `- At a free end or a simple support with no couple, $M=0$. Here $M$ ends at $${fmt(a.table[a.table.length - 1].mL ?? 0)}\\ ${MU}$.`,
       '- The slope of the BMD equals $V$: where $V>0$ the moment rises as $x$ increases, where $V<0$ it falls, and where $V=0$ the moment is at a peak. The area under the SFD between two sections equals the change in $M$ between them.',
     ].join('\n'),
+    figure: { panels: ['load', 'sfd', 'bmd'], reactions: true, caption: 'The finished load, shear force and bending moment diagrams, computed from these equations.' },
   })
 
   return steps

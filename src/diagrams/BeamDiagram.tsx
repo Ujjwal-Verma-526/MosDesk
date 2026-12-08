@@ -18,6 +18,14 @@ export interface BeamDiagramProps {
   panels?: Panel[]
   /** multiply deflection by this to print it (e.g. 1000 to show mm when lengths are in m) */
   deflScale?: { factor: number; unit: string }
+  /** print the reaction values on the load panel (default: yes, unless only the load panel is drawn) */
+  reactions?: boolean
+  /** dashed section lines across every panel, e.g. the cuts between segments */
+  cuts?: number[]
+  /** a shaded band across every panel, e.g. the segment a step is about */
+  highlight?: [number, number]
+  /** labelled marker lines across every panel, e.g. the maximum moment or a point of contraflexure */
+  marks?: { x: number; text: string }[]
   label: string
 }
 
@@ -31,10 +39,10 @@ const fmt = (v: number) => {
   return String(Number(s))
 }
 
-export function BeamDiagram({ spec, units = { F: 'kN', L: 'm' }, points = [], panels = ['load', 'sfd', 'bmd'], deflScale, label }: BeamDiagramProps) {
+export function BeamDiagram({ spec, units = { F: 'kN', L: 'm' }, points = [], panels = ['load', 'sfd', 'bmd'], deflScale, reactions, cuts = [], highlight, marks = [], label }: BeamDiagramProps) {
   const r = solveBeam(spec)
   // a figure with only the loading is a question figure: the reactions are part of the answer
-  const loadOnly = panels.length === 1 && panels[0] === 'load'
+  const loadOnly = reactions === undefined ? panels.length === 1 && panels[0] === 'load' : !reactions
   const sx = (x: number) => X0 + ((X1 - X0) * x) / spec.length
   const heights: Record<Panel, number> = { load: 150, sfd: 130, bmd: 130, defl: 120 }
   const shown = panels.filter((p) => p !== 'defl' || r.y)
@@ -42,7 +50,21 @@ export function BeamDiagram({ spec, units = { F: 'kN', L: 'm' }, points = [], pa
   const keyXs = keyPositions(spec)
   let top = 0
   return (
-    <Sketch w={W} h={total} label={label}>
+    <Sketch w={W} h={total + 8 + (marks.length ? 18 : 0)} label={label}>
+      {highlight && (
+        <rect x={sx(highlight[0])} y={0} width={Math.max(2, sx(highlight[1]) - sx(highlight[0]))} height={total} fill="var(--cool, #3b82f6)" opacity={0.1} />
+      )}
+      {cuts.map((c) => (
+        <line key={`c${c}`} x1={sx(c)} y1={14} x2={sx(c)} y2={total} stroke={INK.muted} strokeWidth={1} strokeDasharray="4 4" />
+      ))}
+      {marks.map((m, i) => (
+        <g key={`m${i}`}>
+          <line x1={sx(m.x)} y1={10} x2={sx(m.x)} y2={total} stroke="var(--heat, #e11d48)" strokeWidth={1.2} strokeDasharray="2 3" />
+          <T x={sx(m.x)} y={total + 18} size={10.5} ink="heat" bold>
+            {m.text}
+          </T>
+        </g>
+      ))}
       {shown.map((p) => {
         const y = top
         top += heights[p]
@@ -95,7 +117,7 @@ function LoadPanel({
     <g>
       <rect x={sx(0)} y={beamY} width={sx(spec.length) - sx(0)} height={8} fill="var(--surface-2, var(--surface))" stroke={INK.ink} strokeWidth={1.4} />
       {spec.loads.map((l, i) => (
-        <LoadGlyph key={i} l={l} sx={sx} beamY={beamY} units={units} />
+        <LoadGlyph key={i} l={l} sx={sx} beamY={beamY} units={units} pointXs={spec.loads.flatMap((q) => (q.kind === 'point' ? [sx(q.x)] : []))} />
       ))}
       {r.reactions.map((re, i) => (
         <g key={i}>
@@ -107,11 +129,16 @@ function LoadPanel({
           )}
         </g>
       ))}
-      {points.map((p) => (
-        <T key={p.name} x={sx(p.x)} y={beamY - 6} size={12} italic ink="muted">
-          {p.name}
-        </T>
-      ))}
+      {points.map((p) => {
+        // a load arrow or a couple drawn at the point would hide its letter: put the letter beside it
+        const covered = spec.loads.some((l) => (l.kind === 'point' || l.kind === 'moment') && Math.abs(l.x - p.x) < 1e-9)
+        const atRightEnd = sx(p.x) > X1 - 20
+        return (
+          <T key={p.name} x={covered ? sx(p.x) + (atRightEnd ? -20 : 20) : sx(p.x)} y={beamY - 6} size={12} italic ink="muted">
+            {p.name}
+          </T>
+        )
+      })}
       {/* dimension chain */}
       {marks.slice(1).map((m, i) => {
         const a = marks[i]
@@ -133,7 +160,7 @@ function loadMarks(l: Load): number[] {
   return l.kind === 'udl' || l.kind === 'uvl' ? [l.x1, l.x2] : [l.x]
 }
 
-function LoadGlyph({ l, sx, beamY, units }: { l: Load; sx: (x: number) => number; beamY: number; units: { F: string; L: string } }) {
+function LoadGlyph({ l, sx, beamY, units, pointXs = [] }: { l: Load; sx: (x: number) => number; beamY: number; units: { F: string; L: string }; pointXs?: number[] }) {
   if (l.kind === 'point') {
     const x = sx(l.x)
     const up = l.P < 0
@@ -157,7 +184,7 @@ function LoadGlyph({ l, sx, beamY, units }: { l: Load; sx: (x: number) => number
     return (
       <g>
         <path d={d} fill="none" stroke={INK.heat} strokeWidth={1.8} markerEnd="url(#fd-arrow-heat)" />
-        <T x={x} y={beamY - 16} size={11} ink="heat">
+        <T x={x < X0 + 60 ? x + 18 : x - 18} y={beamY - 20} anchor={x < X0 + 60 ? 'start' : 'end'} size={11} ink="heat">
           {l.label ?? `${fmt(Math.abs(l.M))} ${units.F}·${units.L}`}
         </T>
       </g>
@@ -179,11 +206,21 @@ function LoadGlyph({ l, sx, beamY, units }: { l: Load; sx: (x: number) => number
         const h = hAt(t)
         return h > 9 ? <Arrow key={t} x1={xx} y1={beamY - 2 - h} x2={xx} y2={beamY - 2} ink="heat" width={1.1} /> : null
       })}
-      <T x={(x1 + x2) / 2} y={beamY - 44} size={11} ink="heat">
+      <T x={udlLabelX(x1, x2, pointXs)} y={beamY - 44} size={11} ink="heat">
         {l.label ?? (l.kind === 'udl' ? `${fmt(l.w)} ${units.F}/${units.L}` : `${fmt(w1)} → ${fmt(w2)} ${units.F}/${units.L}`)}
       </T>
     </g>
   )
+}
+
+/** centre of the UDL, moved aside when a point-load label sits there */
+function udlLabelX(x1: number, x2: number, pointXs: number[]): number {
+  const mid = (x1 + x2) / 2
+  if (!pointXs.some((p) => Math.abs(p - mid) < 45)) return mid
+  for (const c of [mid + 60, mid - 60, (x1 + mid) / 2, (mid + x2) / 2]) {
+    if (c > x1 + 15 && c < x2 - 15 && !pointXs.some((p) => Math.abs(p - c) < 45)) return c
+  }
+  return mid
 }
 
 function SupportGlyph({ kind, x, beamY, atRight }: { kind: 'pin' | 'roller' | 'fixed'; x: number; beamY: number; atRight: boolean }) {
@@ -243,8 +280,8 @@ function Graph({
   onlyExtremes?: boolean
 }) {
   const maxAbs = Math.max(1e-12, ...vs.map((v) => Math.abs(v)))
-  const base = y + h / 2 + 6
-  const amp = h / 2 - 22
+  const base = y + h / 2 + 4
+  const amp = h / 2 - 26
   const sy = (v: number) => base - (amp * v) / maxAbs
   const pts = xs.map((x, i) => `${sx(x).toFixed(1)},${sy(vs[i]).toFixed(1)}`)
   const area = `M ${sx(xs[0])},${base} L ${pts.join(' L ')} L ${sx(xs[xs.length - 1])},${base} Z`
@@ -282,7 +319,7 @@ function Graph({
   }
   return (
     <g>
-      <T x={X0 - 52} y={y + 14} anchor="start" size={11} ink="muted">
+      <T x={X0 - 52} y={y + 13} anchor="start" size={11} ink="muted">
         {title}
       </T>
       <line x1={sx(xs[0])} y1={base} x2={sx(xs[xs.length - 1])} y2={base} stroke={INK.faint} strokeWidth={1} />
@@ -291,7 +328,7 @@ function Graph({
       {picks.map(({ i, v }) => (
         <g key={i}>
           <circle cx={sx(xs[i])} cy={sy(v)} r={2.2} fill={INK[ink]} />
-          <T x={sx(xs[i]) + (sx(xs[i]) > 480 ? -4 : 4)} y={sy(v) + (v >= 0 ? -6 : 14)} anchor={sx(xs[i]) > 480 ? 'end' : 'start'} size={10} ink={ink}>
+          <T x={sx(xs[i]) + (sx(xs[i]) > (onlyExtremes ? 360 : 480) ? -4 : 4)} y={sy(v) + (v >= 0 ? -6 : 14)} anchor={sx(xs[i]) > (onlyExtremes ? 360 : 480) ? 'end' : 'start'} size={10} ink={ink}>
             {`${fmt(v)}${onlyExtremes ? ` ${unit} at x = ${fmt(xs[i])}` : ''}`}
           </T>
         </g>

@@ -6,6 +6,7 @@ import { Chip, DifficultyDots, PageHeader, btn } from '../components/ui'
 import { PRACTICE_PROBLEMS, PYQ_PROBLEMS, type SfdProblem } from '../content/sfdbmd'
 import { getPaper, partsOf } from '../content/papers'
 import { stepsFor } from '../lib/beamSteps'
+import { BeamDiagram } from '../diagrams/BeamDiagram'
 
 const METHOD = String.raw`1. **Draw the beam** with a letter at every support and load.
 2. **Reactions** from $\Sigma M=0$ about one support, then $\Sigma F_y=0$. 
@@ -62,10 +63,7 @@ function ProblemCard({ p, open, onToggle, number }: { p: SfdProblem; open: boole
             </div>
           ) : (
             <>
-              <div className="mt-4">
-                <Markdown tight>{`![The beam: loads and supports.](diagram:sfdq-${p.id})`}</Markdown>
-              </div>
-              <div className="mt-2 space-y-5">
+              <div className="mt-5 space-y-5">
                 {steps.map((st, i) => (
                   <section key={i} className="rounded-lg border border-rule bg-paper px-4 py-3.5">
                     <h3 className="mb-2 flex items-baseline gap-2 text-[14px] font-semibold text-ink">
@@ -75,12 +73,22 @@ function ProblemCard({ p, open, onToggle, number }: { p: SfdProblem; open: boole
                       </span>
                     </h3>
                     <Markdown tight>{st.body}</Markdown>
+                    <figure className="mt-3 rounded-lg border border-rule bg-surface px-2 py-3">
+                      <BeamDiagram
+                        spec={p.spec}
+                        units={p.units}
+                        points={p.names}
+                        panels={st.figure.panels}
+                        reactions={st.figure.reactions}
+                        cuts={st.figure.cuts}
+                        highlight={st.figure.highlight}
+                        marks={st.figure.marks}
+                        label={st.figure.caption}
+                      />
+                      <figcaption className="mt-2 px-2 text-[12.5px] text-ink-2">{st.figure.caption}</figcaption>
+                    </figure>
                   </section>
                 ))}
-              </div>
-              <div className="mt-5">
-                <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-2">The finished diagrams</div>
-                <Markdown tight>{`![Load, shear force and bending moment diagrams (computed).](diagram:sfd-${p.id})`}</Markdown>
               </div>
               {p.after && (
                 <div className="mt-4 rounded-lg border border-rule bg-sunken px-4 py-3">
