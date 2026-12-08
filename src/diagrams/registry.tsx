@@ -40,6 +40,12 @@ function section(title: string, topicId: string, caption: string, props: Omit<Se
 }
 
 /** A shaft solved by the shaft solver: segments, applied torques, internal torque and twist. */
+const SHAFT_2023 = {
+  segments: [{ length: 0.5, d: 0.06, di: 0.044, G: 77e9 }, { length: 0.2, d: 0.06, G: 77e9 }, { length: 0.4, d: 0.03, G: 77e9 }],
+  torques: [{ x: 0.7, T: 2000 }, { x: 1.1, T: 250 }],
+  fixed: 'left' as const,
+}
+
 function shaft(title: string, topicId: string, caption: string, props: Omit<ShaftDiagramProps, 'label'>): Def {
   return { title, topicId, kind: 'computed', caption, Render: () => <ShaftDiagram {...props} label={caption} /> }
 }
@@ -500,6 +506,26 @@ const defs: Record<string, Def> = {
     units: kN,
     points: [{ x: 0, name: 'A' }, { x: 3.6, name: 'B' }],
     panels: ['load'],
+  }),
+  'qf-shaft-2023': shaft('Fig. of Nov 2023 Q8: stepped shaft with a drilled portion', 'u4-circular-shafts', 'Shaft AD fixed at D: CD 60 mm with a 44 mm hole (0.5 m), BC 60 mm (0.2 m), AB 30 mm (0.4 m); 2000 N·m at B and 250 N·m at A, same sense; G = 77 GPa.', {
+    spec: SHAFT_2023,
+    show: SI_SHAFT,
+    points: [{ x: 0, name: 'D' }, { x: 0.5, name: 'C' }, { x: 0.7, name: 'B' }, { x: 1.1, name: 'A' }],
+    panels: ['shaft'],
+    bare: true,
+  }),
+  'shaft-2023': shaft('Stepped shaft with a hole (Nov 2023 Q8)', 'u4-circular-shafts', 'Torques 250 N·m in AB and 2250 N·m in BC and CD; the twists add to φA = 0.0371 rad = 2.12° (computed).', {
+    spec: SHAFT_2023,
+    show: SI_SHAFT,
+    points: [{ x: 0, name: 'D' }, { x: 0.5, name: 'C' }, { x: 0.7, name: 'B' }, { x: 1.1, name: 'A' }],
+    panels: ['shaft', 'torque', 'twist'],
+  }),
+  'beam-2023-q7': beam('Cantilever with a tip load (Nov 2023 Q7)', 'u3-deflection', 'Cantilever, 5 m, 8 kN at the free end, EI = 10 500 kN·m² (I read as 5000 cm⁴): θ = 0.00952 rad, δ = 31.7 mm.', {
+    spec: { length: 5, EI: 10500, supports: [{ kind: 'fixed', x: 0 }], loads: [{ kind: 'point', x: 5, P: 8 }] },
+    units: kN,
+    points: [{ x: 0, name: 'A' }, { x: 5, name: 'B' }],
+    panels: ['load', 'bmd', 'defl'],
+    deflScale: { factor: 1000, unit: 'mm' },
   }),
   'qf-shaft-2018': shaft('Fig. 1 of Nov 2018: shaft with two torques', 'u4-circular-shafts', '60 mm steel shaft built in at C, 1600 N·m at B (1.5 m from C) and 3600 N·m, opposite sense, at the free end A (2.5 m beyond B).', {
     spec: { segments: [{ length: 1.5, d: 0.06, G: 80e9 }, { length: 2.5, d: 0.06, G: 80e9 }], torques: [{ x: 1.5, T: -1600 }, { x: 4, T: 3600 }], fixed: 'left' },

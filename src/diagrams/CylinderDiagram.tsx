@@ -104,7 +104,7 @@ export function RadialStress({
       <T x={x1 + 8} y={Y(0) + 16} anchor="end" size={10} ink="muted">
         {`r (${rUnit})`}
       </T>
-      <T x={x0 - 6} y={yTop - 12} anchor="start" size={10} ink="muted">
+      <T x={x0 - 6} y={yTop - 24} anchor="start" size={10} ink="muted">
         {`stress (${unit})`}
       </T>
       <T x={X(rIn)} y={yBot + 18} size={10} ink="muted">

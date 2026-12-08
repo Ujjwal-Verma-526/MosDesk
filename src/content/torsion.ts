@@ -98,6 +98,8 @@ export const TORSION_PYQ: TorsionProblem[] = [
   {
     id: 't-2023-q8',
     title: 'Nov 2023 Q8: stepped shaft with a drilled hole',
+    paperId: 'nov-2023',
+    partId: 'n23-8',
     source: 'Nov 2023 end-semester, Q8 (4 marks). Beer & Johnston Problem 3.41. Read from the figure: both torques act in the same sense.',
     statement: md`The horizontal shaft AD is attached to a fixed base at D and carries the torques shown: 250 N·m at the free end A and 2000 N·m at B. AB is 30 mm diameter, 0.4 m long; BC is 60 mm, 0.2 m; CD is 60 mm with a 44 mm hole drilled through it, 0.5 m. G = 77 GPa. Find the angle of twist at end A.`,
     data: {
