@@ -20,7 +20,8 @@ export function BookFigure({ file, alt }: { file: string; alt: string }) {
       <img
         src={`${import.meta.env.BASE_URL}book/${file}.png`}
         alt={alt}
-        loading="lazy"
+        loading="eager"
+        decoding="async"
         onError={() => setMissing(true)}
         className="h-auto max-h-[520px] w-auto max-w-full"
       />
