@@ -116,13 +116,13 @@ function ShaftPanel({
               {`${seg.label ? `${seg.label}: ` : ''}d = ${fmt(seg.d * f('d'))}${seg.di ? `/${fmt(seg.di * f('d'))}` : ''} ${show.d.unit}`}
             </T>
             {!bare && (
-              <T x={(sx(s.x0) + sx(s.x1)) / 2} y={axis + 53} size={10} ink="heat">
+              <T x={(sx(s.x0) + sx(s.x1)) / 2} y={axis + 55} size={10} ink="heat">
                 {`τ_max = ${fmt(Math.abs(s.tauMax) * f('tau'))} ${show.tau.unit}`}
               </T>
             )}
             {/* length dimension */}
-            <Arrow x1={sx(s.x0)} y1={axis + 70} x2={sx(s.x1)} y2={axis + 70} ink="faint" width={1} both />
-            <T x={(sx(s.x0) + sx(s.x1)) / 2} y={axis + 66} size={10} ink="muted">
+            <Arrow x1={sx(s.x0)} y1={axis + 80} x2={sx(s.x1)} y2={axis + 80} ink="faint" width={1} both />
+            <T x={(sx(s.x0) + sx(s.x1)) / 2} y={axis + 76} size={10} ink="muted">
               {`${fmt(seg.length * f('L'))} ${show.L.unit}`}
             </T>
           </g>
@@ -151,7 +151,7 @@ function ShaftPanel({
           <g key={i}>
             <Arrow x1={x} y1={yy} x2={x2} y2={yy} ink="heat" width={1.8} />
             <Arrow x1={x} y1={yy} x2={x2 - dir * 7} y2={yy} ink="heat" width={1.8} />
-            <T x={x + dir * 15} y={yy - 7} size={11} ink="heat">
+            <T x={Math.min(Math.max(x + dir * 15, 44), W - 44)} y={yy - 7} size={11} ink="heat">
               {t.label ?? `${fmt(Math.abs(t.T) * f('T'))} ${show.T.unit}`}
             </T>
           </g>

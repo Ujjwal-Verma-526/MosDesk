@@ -5,6 +5,8 @@
 import { solveBeam, valueAt } from '../src/lib/beam'
 import { analyse, stepsFor } from '../src/lib/beamSteps'
 import { SFD_PROBLEMS } from '../src/content/sfdbmd'
+import { torsionSteps, designResult, capacityResult } from '../src/lib/torsionSteps'
+import { TORSION_PYQ, TORSION_PRACTICE } from '../src/content/torsion'
 import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
 import { solveShaft } from '../src/lib/shaft'
 import { absMaxShear, equivalentStresses, hookeStrain, principal, transform } from '../src/lib/mohr'
@@ -231,6 +233,30 @@ for (const p of SFD_PROBLEMS) {
   near(`SFD problem ${p.id}: max sagging M`, a.sag.M, Math.max(0, r.maxM.M), 2e-3)
   near(`SFD problem ${p.id}: min M`, a.hog.M, Math.min(0, r.minM.M), 2e-3)
   if (stepsFor(prob).length < 8) failures++
+}
+/* Torsion section: printed answers of the past-year questions, and every problem generates its steps */
+{
+  const byId = (id: string) => [...TORSION_PYQ, ...TORSION_PRACTICE].find((p) => p.id === id)!.data
+  const q1 = byId('t-2025-q1')
+  if (q1.kind === 'design') near('torsion Dec 2025 Q1 d (mm)', designResult(q1).dReq * 1000, 58.7, 2e-3)
+  const q2 = byId('t-2025-q2')
+  if (q2.kind === 'capacity') near('torsion Dec 2025 Q2 Tmax (N·m)', capacityResult(q2).Tmax, 3360, 2e-3)
+  const q18 = byId('t-2018-q1a')
+  if (q18.kind === 'analysis') {
+    const r = solveShaft(q18.spec)
+    near('torsion Nov 2018 Q1a tau BC (MPa)', Math.abs(r.segments[0].tauMax) / 1e6, 47.16, 2e-3)
+    near('torsion Nov 2018 Q1a tau AB (MPa)', Math.abs(r.segments[1].tauMax) / 1e6, 84.88, 2e-3)
+  }
+  const q23 = byId('t-2023-q8')
+  if (q23.kind === 'analysis') near('torsion Nov 2023 Q8 phi_A (deg)', (solveShaft(q23.spec).stations.at(-1)!.phi * 180) / Math.PI, 2.1245, 2e-3)
+  for (const p of [...TORSION_PYQ, ...TORSION_PRACTICE]) {
+    if (p.customOnly) continue
+    const st = torsionSteps(p.data)
+    if (st.length < 4 || st.some((s) => /NaN|undefined|Infinity/.test(s.body))) {
+      failures++
+      console.log(`FAIL torsion steps for ${p.id}`)
+    }
+  }
 }
 if (failures) {
   console.error(`\n${failures} check(s) failed`)

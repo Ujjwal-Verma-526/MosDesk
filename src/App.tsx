@@ -13,6 +13,7 @@ import { RevisionPage } from './pages/Revision'
 import { PapersPage, PaperPage } from './pages/Papers'
 import { InsightsPage } from './pages/Insights'
 import { SfdBmdPage } from './pages/SfdBmd'
+import { TorsionPage } from './pages/Torsion'
 import { NotFound } from './pages/NotFound'
 
 function useApplyTheme() {
@@ -45,6 +46,7 @@ export function App() {
         <Route path="/examples/:exampleId" element={<ExampleDetailPage />} />
         <Route path="/questions" element={<QuestionsPage />} />
         <Route path="/sfd-bmd" element={<SfdBmdPage />} />
+        <Route path="/torsion" element={<TorsionPage />} />
         <Route path="/formulas" element={<FormulasPage />} />
         <Route path="/diagrams" element={<DiagramsPage />} />
         <Route path="/revision" element={<RevisionPage />} />
