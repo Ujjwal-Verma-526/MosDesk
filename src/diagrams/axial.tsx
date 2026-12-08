@@ -371,3 +371,49 @@ export function SquareOrientations({ label, bare = false }: { label: string; bar
     </Sketch>
   )
 }
+
+/**
+ * Solid elliptical shaft section: semi-axes a ≥ b, with the shear stress largest at the ends of the
+ * minor axis (τ_max) and τ_max·b/a at the ends of the major axis. Qualitative sketch for Unit 4.
+ */
+export function EllipseTorsion({ label }: { label: string }) {
+  const cx = 280
+  const cy = 150
+  const a = 190
+  const b = 95
+  return (
+    <Sketch w={560} h={300} label={label}>
+      <ellipse cx={cx} cy={cy} rx={a} ry={b} fill="var(--fill)" stroke={INK.ink} strokeWidth={1.6} />
+      <Line d={`M${cx - a - 14},${cy} L${cx + a + 14},${cy}`} ink="muted" width={1} dashed />
+      <Line d={`M${cx},${cy - b - 14} L${cx},${cy + b + 14}`} ink="muted" width={1} dashed />
+      <Arrow x1={cx} y1={cy} x2={cx + a} y2={cy} ink="cool" width={1.4} />
+      <Arrow x1={cx} y1={cy} x2={cx} y2={cy - b} ink="cool" width={1.4} />
+      <T x={cx + a / 2} y={cy + 16} size={13} ink="cool" bold>
+        a
+      </T>
+      <T x={cx + 12} y={cy - b / 2} anchor="start" size={13} ink="cool" bold>
+        b
+      </T>
+      {/* shear stress arrows, tangent to the boundary, circulating */}
+      <Arrow x1={cx - 44} y1={cy - b - 2} x2={cx + 44} y2={cy - b - 2} ink="heat" width={2.4} />
+      <Arrow x1={cx + 44} y1={cy + b + 2} x2={cx - 44} y2={cy + b + 2} ink="heat" width={2.4} />
+      <Arrow x1={cx + a + 3} y1={cy - 22} x2={cx + a + 3} y2={cy + 22} ink="heat" width={1.4} />
+      <Arrow x1={cx - a - 3} y1={cy + 22} x2={cx - a - 3} y2={cy - 22} ink="heat" width={1.4} />
+      <T x={cx} y={cy - b - 14} size={12} ink="heat" bold>
+        τ_max = 2T/πab² (ends of the minor axis)
+      </T>
+      <T x={cx} y={cy + b + 24} size={12} ink="heat" bold>
+        τ_max
+      </T>
+      <T x={cx + a - 4} y={cy - 30} anchor="end" size={11} ink="heat">
+        τ_max·b/a
+      </T>
+      <T x={cx + 6} y={cy + 16} anchor="start" size={11} ink="muted">
+        τ = 0 at the centre
+      </T>
+      <T x={cx} y={290} size={11} ink="muted">
+        T/J does not apply: the section warps. Same shape of result as a circle when a = b.
+      </T>
+    </Sketch>
+  )
+}

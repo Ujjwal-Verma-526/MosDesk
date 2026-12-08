@@ -259,6 +259,39 @@ $$\tau_{max}=\frac{T}{C_1ab^2},\qquad \theta=\frac{TL}{C_2ab^3G}$$
 
 ![Rectangular bar 60 × 30 mm under 500 N·m: τ_max = 37.6 MPa at the middle of each long side, zero at the corners (sketch).](diagram:rect-torsion)`,
       },
+      {
+        id: 'ellipse',
+        title: 'Solid elliptical shaft',
+        body: md`> [!SUPP] Not in the course books
+> The books give circular shafts, thin-walled tubes and rectangular bars. The solid ellipse is the standard exact solution of Saint-Venant’s torsion problem, so it is the usual example for “non-circular solid sections”. Learn the results below; the derivation is in the Derivations tab.
+
+For an ellipse with semi-axes $a\ge b$ the exact solution is
+$$\tau_{max}=\frac{2T}{\pi ab^2},\qquad \theta=\frac{TL\,(a^2+b^2)}{\pi a^3b^3G}$$
+- $\tau_{max}$ acts at the ends of the **minor** axis (the points of the boundary nearest the centre); at the ends of the major axis the stress is smaller, $\tau=\tau_{max}\,b/a$; it is zero at the centre.
+- Compare $\theta=TL/(GJ_{eff})$: the equivalent torsion constant is $J_{eff}=\dfrac{\pi a^3b^3}{a^2+b^2}$.
+- For $a=b=r$ both reduce to the circular-shaft formulas: $\tau=2T/\pi r^3$, $\theta=2TL/\pi r^4G$.
+- A **thin-walled elliptical tube** is a closed thin tube, so Bredt–Batho applies: $\tau=\dfrac{T}{2A_0t}$ with $A_0=\pi a_mb_m$, using the semi-axes of the median line.
+
+![Elliptical shaft: shear stress largest at the ends of the minor axis, smaller at the ends of the major axis (sketch).](diagram:ellipse-torsion)`,
+      },
+    ],
+    derivations: [
+      {
+        id: 'd-u4-ellipse',
+        title: 'Torsion of a solid elliptical shaft (stress-function method)',
+        goal: md`Show that for an ellipse of semi-axes $a$ and $b$, $\tau_{max}=\dfrac{2T}{\pi ab^2}$ and $\dfrac{\theta}{L}=\dfrac{T(a^2+b^2)}{\pi a^3b^3G}$.`,
+        assumptions: ['Prismatic shaft, constant torque, linear-elastic', 'Warping of the section allowed (Saint-Venant)', md`$\theta'$ = twist per unit length`],
+        steps: [
+          { math: String.raw`\tau_{zx}=\frac{\partial\phi}{\partial y},\qquad \tau_{zy}=-\frac{\partial\phi}{\partial x}`, why: 'Prandtl stress function φ: equilibrium is satisfied automatically.' },
+          { math: String.raw`\nabla^2\phi=-2G\theta',\qquad \phi=0\ \text{on the boundary}`, why: 'Compatibility of the strains, and a stress-free boundary.' },
+          { math: String.raw`\phi=m\left(\frac{x^2}{a^2}+\frac{y^2}{b^2}-1\right)`, why: 'This is zero on the ellipse; try it.' },
+          { math: String.raw`\nabla^2\phi=2m\left(\frac{1}{a^2}+\frac{1}{b^2}\right)=-2G\theta'\ \Rightarrow\ m=-\frac{G\theta'a^2b^2}{a^2+b^2}`, why: 'Fix the constant m from the field equation.' },
+          { math: String.raw`T=2\iint\phi\,dA=2m\left(\tfrac14+\tfrac14-1\right)\pi ab=-\pi ab\,m`, why: md`The torque is twice the volume under $\phi$; $\iint x^2dA=\pi a^3b/4$ and $\iint y^2dA=\pi ab^3/4$.` },
+          { math: String.raw`\theta'=\frac{T(a^2+b^2)}{\pi a^3b^3G}`, why: 'Substitute m.' },
+          { math: String.raw`\tau=\frac{2|m|}{b^2}\sqrt{y^2+\frac{b^4x^2}{a^4}},\qquad \tau_{max}=\frac{2|m|}{b}=\frac{2T}{\pi ab^2}`, why: md`The resultant stress is largest at $(0,\pm b)$, the ends of the minor axis.` },
+        ],
+        result: String.raw`\tau_{max}=\dfrac{2T}{\pi ab^2},\qquad \theta=\dfrac{TL(a^2+b^2)}{\pi a^3b^3G}`,
+      },
     ],
     keyPoints: [
       'Thin-walled closed tube: shear flow q = τt is constant; T = 2A₀q, τ = T/(2A₀t).',
@@ -266,6 +299,7 @@ $$\tau_{max}=\frac{T}{C_1ab^2},\qquad \theta=\frac{TL}{C_2ab^3G}$$
       'θ = (TL/4GA₀²)∮ds/t; constant t: θ = TLS/(4GA₀²t).',
       'Rectangular bar: τ_max = T/(C₁ab²) at the middle of the long side; θ = TL/(C₂ab³G); τ = 0 at the corners.',
       'Non-circular sections warp, so the circular-shaft formulas do not apply.',
+      'Solid ellipse (semi-axes a ≥ b): τ_max = 2T/(πab²) at the ends of the minor axis; θ = TL(a² + b²)/(πa³b³G). (Not in the books; standard Saint-Venant result.)',
     ],
     misconceptions: [
       'A₀ is not the area of the wall material; it is the area inside the median line.',
@@ -275,8 +309,9 @@ $$\tau_{max}=\frac{T}{C_1ab^2},\qquad \theta=\frac{TL}{C_2ab^3G}$$
       { id: 'fc-u4-nc1', front: 'Shear stress in a thin-walled closed tube?', back: 'τ = T/(2A₀t), with A₀ the area enclosed by the median line.' },
       { id: 'fc-u4-nc2', front: 'Where is τ_max in a rectangular bar under torsion?', back: 'At the middle of the longer sides; τ = 0 at the corners.' },
       { id: 'fc-u4-nc3', front: 'Angle of twist of a thin-walled tube of constant thickness?', back: 'θ = TLS/(4GA₀²t), S the length of the median line.' },
+      { id: 'fc-u4-nc4', front: 'Torsion of a solid ellipse (semi-axes a ≥ b): τ_max and θ?', back: 'τ_max = 2T/(πab²) at the ends of the minor axis; θ = TL(a² + b²)/(πa³b³G).' },
     ],
-    diagrams: ['thin-tube', 'thin-tube-median', 'rect-torsion'],
+    diagrams: ['thin-tube', 'thin-tube-median', 'rect-torsion', 'ellipse-torsion'],
   },
 ]
 
@@ -433,6 +468,35 @@ export const examples: WorkedExample[] = [
     concept: 'For a closed thin-walled tube use the area enclosed by the median line, A₀, in both τ = T/2A₀t and θ.',
     checkNote: 'Matches Pytel (7.735 × 10⁶ lb·in/rad, 3600 psi); recomputed.',
   },
+  {
+    id: 'ex-u4-ellipse',
+    topicId: 'u4-noncircular',
+    title: 'Solid elliptical shaft against a circular one of the same area',
+    source: { kind: 'generated' },
+    difficulty: 2,
+    statement: md`A solid steel shaft has an elliptical section with semi-axes $a=40$ mm and $b=20$ mm and carries $T=1$ kN·m over $L=1$ m. $G=80$ GPa. Find the maximum shear stress, where it acts, and the angle of twist. Compare the stress with a circular shaft of the same cross-sectional area.
+
+![Elliptical section: τ_max at the ends of the minor axis, τ·b/a at the ends of the major axis (sketch).](diagram:ellipse-torsion)`,
+    given: ['a = 40 mm, b = 20 mm', 'T = 1 kN·m, L = 1 m, G = 80 GPa'],
+    find: ['τ_max and its location', 'θ', 'comparison with an equal-area circle'],
+    approach: md`Use the exact elliptical-section results $\tau_{max}=2T/\pi ab^2$ and $\theta=TL(a^2+b^2)/\pi a^3b^3G$. This is a standard result, not from the course books.`,
+    steps: [
+      { label: 'Maximum stress', work: md`$\tau_{max}=\dfrac{2(1\times10^6)}{\pi(40)(20)^2}=39.8$ MPa, at the ends of the **minor** axis.` },
+      { label: 'Stress at the major axis', work: md`$\tau=\tau_{max}\dfrac{b}{a}=39.8\left(\dfrac{20}{40}\right)=19.9$ MPa at the ends of the major axis.` },
+      { label: 'Twist', work: md`$\theta=\dfrac{(10^6)(1000)(40^2+20^2)}{\pi(40)^3(20)^3(80\,000)}=\dfrac{2\times10^{12}}{1.287\times10^{14}}=0.01554$ rad $=0.89°$.` },
+      {
+        label: 'Equal-area circle',
+        work: md`$\pi r^2=\pi ab$, so $r=\sqrt{ab}=28.28$ mm. $\tau=\dfrac{2T}{\pi r^3}=\dfrac{2(10^6)}{\pi(22\,627)}=28.1$ MPa.
+
+The ellipse’s peak stress is $39.8/28.1=1.41$ times larger, and it twists more: the elongated shape is a poorer torsion member than the circle of the same material.
+
+![Elliptical section with the stresses of this example (sketch).](diagram:ellipse-torsion)`,
+      },
+    ],
+    answer: md`$\tau_{max}=39.8$ MPa at the ends of the minor axis ($19.9$ MPa at the ends of the major axis); $\theta=0.0155$ rad $=0.89°$. An equal-area circular shaft has $\tau=28.1$ MPa, so the ellipse is 41 % more highly stressed.`,
+    concept: 'For an ellipse the peak shear stress is on the minor axis, and the section warps; for the same area a circle is the best torsion section.',
+    checkNote: 'Computed by hand; the formulas reduce to the circular-shaft ones for a = b.',
+  },
 ]
 
 export const questions: Question[] = [
@@ -575,6 +639,31 @@ $$\theta=\frac{TLS}{4GA_0^2t}=\frac{2\times10^6(1000)(300)}{4(80\times10^3)(5000
 
 ![Median line enclosing A₀ and the constant shear flow q round the wall (Pytel Fig. 3.8).](diagram:thin-tube-median)`,
   },
+  {
+    id: 'q-u4-ellipse-tube',
+    topicId: 'u4-noncircular',
+    type: 'numerical',
+    difficulty: 1,
+    prompt: 'A thin-walled tube has an elliptical median line with semi-axes 60 mm and 40 mm and a constant wall thickness of 3 mm. Find the shear stress when it carries a torque of 2 kN·m.',
+    source: { kind: 'textbook', ref: '§3.3 (cf. Problem 3.40)', page: 91 },
+    solution: md`A closed thin tube: Bredt–Batho. The area enclosed by the median line is $A_0=\pi a_mb_m=\pi(60)(40)=7540$ mm².
+$$\tau=\frac{T}{2A_0t}=\frac{2\times10^6}{2(7540)(3)}=44.2\ \text{MPa}$$
+The stress is the same all round, because the thickness is constant.
+
+![Median line, the area A₀ it encloses and the triangle r ds = 2 dA₀ (Pytel Fig. 3.8).](diagram:thin-tube-median)`,
+  },
+  {
+    id: 'q-u4-ellipse-solid',
+    topicId: 'u4-noncircular',
+    type: 'short',
+    difficulty: 2,
+    prompt: 'State the maximum shear stress and the angle of twist of a solid elliptical shaft (semi-axes a ≥ b) under a torque T, and say where the maximum stress acts.',
+    source: { kind: 'generated' },
+    solution: md`$$\tau_{max}=\frac{2T}{\pi ab^2},\qquad \theta=\frac{TL(a^2+b^2)}{\pi a^3b^3G}$$
+$\tau_{max}$ is at the ends of the **minor** axis; at the ends of the major axis the stress is $\tau_{max}b/a$. For $a=b$ both reduce to the circular-shaft results. (Standard Saint-Venant solution; the derivation is in the Derivations tab.)
+
+![Elliptical shaft: shear stress largest at the ends of the minor axis (sketch).](diagram:ellipse-torsion)`,
+  },
 ]
 
 export const formulas: Formula[] = [
@@ -674,5 +763,18 @@ export const formulas: Formula[] = [
     conditions: 'Rectangular section; a/b = 1 → C₁ = 0.208, C₂ = 0.141; a/b → ∞ → 1/3.',
     meaning: 'τ_max at the middle of the long sides.',
     ref: { chapter: 3, section: 'Eqs. 3.10, Table 3.1', pages: '100' },
+  },
+  {
+    id: 'f-u4-ellipse',
+    topicId: 'u4-noncircular',
+    name: 'Solid elliptical shaft in torsion',
+    latex: '\\tau_{max}=\\dfrac{2T}{\\pi ab^2},\\qquad \\theta=\\dfrac{TL\\,(a^2+b^2)}{\\pi a^3b^3G}\\quad(a\\ge b)',
+    vars: [
+      { sym: 'a, b', meaning: 'semi-axes of the ellipse', unit: 'm' },
+    ],
+    conditions: 'Solid elliptical section, linear-elastic. τ_max at the ends of the minor axis; a = b gives the circular shaft. Not in the course books (standard Saint-Venant result).',
+    meaning: 'Exact elasticity solution for an elliptical bar.',
+    important: true,
+    ref: { chapter: 3, section: 'cf. §3.4', pages: '99–102' },
   },
 ]

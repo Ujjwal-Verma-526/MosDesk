@@ -8,7 +8,7 @@ import { RectTorsion } from './sketches'
 import { FailureEnvelope, MohrDiagram, StressElements, type MohrProps } from './MohrDiagram'
 import { ColumnCurve, ColumnModes } from './ColumnDiagram'
 import { RadialStress } from './CylinderDiagram'
-import { AxialBar, CrossFrame, RigidBarWires, RingOnCylinder, SquareOrientations } from './axial'
+import { AxialBar, CrossFrame, EllipseTorsion, RigidBarWires, RingOnCylinder, SquareOrientations } from './axial'
 import { Plot } from './Plot'
 import { hollowDisc, lame, shrinkFit, solidDisc, uniformStrengthThickness } from '../lib/cylinder'
 import { HelicalSpring, LeafSpring, SpiralSpring, SpringSystems } from './springs'
@@ -862,6 +862,8 @@ const defs: Record<string, Def> = {
     caption: 'Rectangular section 60 × 30 mm in torsion: shear stress zero at the corners and largest at the middle of the long sides.',
     Render: () => <RectTorsion a={60} b={30} tauMax={37.6} label="Rectangular section 60 × 30 mm in torsion: shear stress zero at the corners and largest at the middle of the long sides." />,
   },
+
+  'ellipse-torsion': sketch('Solid elliptical shaft in torsion', 'u4-noncircular', 'Elliptical section, semi-axes a ≥ b: the shear stress is largest at the ends of the minor axis and τ_max·b/a at the ends of the major axis (not in the course books; standard Saint-Venant result).', ({ label }) => <EllipseTorsion label={label} />),
 
   /* ---- Unit 1 ---- */
   'internal-deformations': book('fig-1-4', 'Deformations produced by P, V, T and M', 'u1-axial-stress', 'Pytel Fig. 1.4', 'Deformations produced by the components of the internal force and couple: elongation, shear, twisting and bending.'),
