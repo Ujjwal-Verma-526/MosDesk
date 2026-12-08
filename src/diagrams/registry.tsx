@@ -15,6 +15,7 @@ import { HelicalSpring, LeafSpring, SpiralSpring, SpringSystems } from './spring
 import type { EndCondition } from '../lib/column'
 import { principal, transform, type PlaneStress } from '../lib/mohr'
 import type { DiagramMeta } from '../content/types'
+import { SFD_PROBLEMS } from '../content/sfdbmd'
 
 export interface DiagramEntry {
   meta: DiagramMeta
@@ -874,6 +875,23 @@ const defs: Record<string, Def> = {
   'inclined-plane': book('fig-1-9', 'Stresses on an inclined section', 'u1-axial-stress', 'Pytel Fig. 1.9', 'Determining the stresses acting on an inclined section of an axially loaded bar.'),
   'complementary-stress': book('fig-1-10', 'Complementary stresses', 'u1-axial-stress', 'Pytel Fig. 1.10', 'Stresses acting on two mutually perpendicular inclined sections of a bar.'),
   'sp-bar-segments': book('sp-1-1', 'Stepped bar: loads, FBDs and axial force diagram', 'u1-axial-stress', 'Pytel Sample Problem 1.1', 'A stepped bar with three axial loads, the free-body diagrams of the cut segments and the axial force diagram.'),
+}
+
+/* ---- SFD / BMD section: a question figure (load only) and a full solution figure for each problem ---- */
+for (const p of SFD_PROBLEMS) {
+  if (p.customOnly) continue
+  const points = p.names.map((n) => ({ x: n.x, name: n.name }))
+  defs[`sfdq-${p.id}`] = beam(`${p.title}: the beam`, 'u3-sfd-bmd', `The beam of "${p.title}": loads and supports only.`, {
+    spec: p.spec,
+    units: p.units,
+    points,
+    panels: ['load'],
+  })
+  defs[`sfd-${p.id}`] = beam(`${p.title}: loads, SFD and BMD`, 'u3-sfd-bmd', `${p.title}: the load diagram, shear force diagram and bending moment diagram, computed from the equations.`, {
+    spec: p.spec,
+    units: p.units,
+    points,
+  })
 }
 
 export const DIAGRAMS: Record<string, DiagramEntry> = Object.fromEntries(

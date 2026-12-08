@@ -3,6 +3,8 @@
  * printed answers. Run: npm run check-beam
  */
 import { solveBeam, valueAt } from '../src/lib/beam'
+import { analyse, stepsFor } from '../src/lib/beamSteps'
+import { SFD_PROBLEMS } from '../src/content/sfdbmd'
 import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
 import { solveShaft } from '../src/lib/shaft'
 import { absMaxShear, equivalentStresses, hookeStrain, principal, transform } from '../src/lib/mohr'
@@ -208,6 +210,27 @@ function near(name: string, got: number, want: number, tol = 1e-3) {
   near('Ryder 16 Ex 1 hoop at R1 = hoopMax', hollowDisc({ rho, omega: w, nu: 0.3, R1: 0.025, R2: 0.125 }).hoop(0.025) / 1e6, hollowDisc({ rho, omega: w, nu: 0.3, R1: 0.025, R2: 0.125 }).hoopMax / 1e6)
   near('solid disc: radial = hoop at centre', solidDisc({ rho, omega: w, nu: 0.3, R: 0.125 }).radial(0), solidDisc({ rho, omega: w, nu: 0.3, R: 0.125 }).hoop(0))
   near('Ryder 16 Ex 2 thickness at shaft', 9.5 / uniformStrengthThickness(1, rho, w, 200e6, 0.3) * uniformStrengthThickness(1, rho, w, 200e6, 0.025), 63, 1e-2)
+}
+/* SFD / BMD section: the written-out equations of every segment must reproduce the numerical solver */
+for (const p of SFD_PROBLEMS) {
+  if (p.customOnly) continue
+  const prob = { spec: p.spec, units: p.units, names: p.names }
+  const r = solveBeam(p.spec)
+  const a = analyse(prob)
+  let worst = 0
+  for (const seg of a.segs) {
+    // compare at the solver's own grid points inside the segment (its interpolation smooths across a jump)
+    r.xs.forEach((x, k) => {
+      if (x <= seg.a + 1e-6 || x >= seg.b - 1e-6) return
+      const v = seg.v[0] + seg.v[1] * x
+      const m = seg.m[0] + seg.m[1] * x + seg.m[2] * x * x
+      worst = Math.max(worst, Math.abs(v - r.V[k]) / Math.max(1, Math.abs(r.V[k])), Math.abs(m - r.M[k]) / Math.max(1, Math.abs(r.M[k])))
+    })
+  }
+  near(`SFD problem ${p.id}: segment equations vs solver (worst gap)`, worst, 0, 2e-3)
+  near(`SFD problem ${p.id}: max sagging M`, a.sag.M, Math.max(0, r.maxM.M), 2e-3)
+  near(`SFD problem ${p.id}: min M`, a.hog.M, Math.min(0, r.minM.M), 2e-3)
+  if (stepsFor(prob).length < 8) failures++
 }
 if (failures) {
   console.error(`\n${failures} check(s) failed`)
