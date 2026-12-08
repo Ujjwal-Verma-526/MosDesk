@@ -459,3 +459,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .collapse-grid { transition: none; }
 }
+
+/* printed / saved-as-PDF papers: keep each part together and drop screen-only chrome */
+@media print {
+  section[id] { break-inside: avoid-page; }
+  main { padding: 0 !important; }
+}

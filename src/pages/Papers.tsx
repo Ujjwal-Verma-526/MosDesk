@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ChartColumn, Eye, EyeOff, FileText, Play, Printer, RotateCcw, Square, Timer } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChartColumn, Download, Eye, EyeOff, FileText, Play, Printer, RotateCcw, Square, Timer } from 'lucide-react'
 import { CO_LABEL, PAPER_HEADER, PAPER_KIND_META, getPaper, paperScore, papersOfKind, partsOf } from '../content/papers'
 import { getTopic } from '../content'
 import type { CO, Paper, PaperKind, PaperPart, PaperQuestion } from '../content/types'
@@ -157,6 +157,30 @@ export function PaperPage() {
 
   if (!paper) return <NotFound what="paper" />
 
+  /**
+   * "Download": open the browser's print dialog on a clean light-theme copy of the paper, with the model
+   * answers and marking schemes either open or closed, so the student can choose Save as PDF.
+   */
+  const downloadPdf = (withSolutions: boolean) => {
+    const root = document.documentElement
+    const prevTheme = root.dataset.theme
+    const prevTitle = document.title
+    const prevShow = showAll
+    root.dataset.theme = 'light'
+    document.title = `${paper.title}${withSolutions ? ' - with solutions' : ''}`
+    setShowAll(withSolutions)
+    const restore = () => {
+      window.removeEventListener('afterprint', restore)
+      if (prevTheme === undefined) delete root.dataset.theme
+      else root.dataset.theme = prevTheme
+      document.title = prevTitle
+      setShowAll(prevShow)
+    }
+    window.addEventListener('afterprint', restore)
+    // let the answers open and the diagrams repaint before the dialog freezes the page
+    window.setTimeout(() => window.print(), 900)
+  }
+
   const remaining = running ? startedAt + PAPER_DURATION_MS - now : PAPER_DURATION_MS
   const overtime = running && remaining < 0
   const sc = paperScore(paper, marks)
@@ -198,8 +222,11 @@ export function PaperPage() {
             <button className={btn.secondary} onClick={() => setShowAll((v) => !v)}>
               {showAll ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />} {showAll ? 'Hide all answers' : 'Show all answers'}
             </button>
-            <button className={btn.ghost} onClick={() => window.print()}>
-              <Printer size={14} aria-hidden /> Print
+            <button className={btn.secondary} onClick={() => downloadPdf(true)} title="Opens the print dialog: choose Save as PDF">
+              <Download size={14} aria-hidden /> Download with solutions
+            </button>
+            <button className={btn.ghost} onClick={() => downloadPdf(false)} title="Opens the print dialog: choose Save as PDF">
+              <Printer size={14} aria-hidden /> Questions only
             </button>
           </>
         )}
@@ -337,9 +364,9 @@ function PartBlock({ part, locked, showAll }: { part: PaperPart; locked: boolean
       )}
 
       {!locked && (
-        <div className="no-print mt-2 pl-[36px] sm:pl-[48px]">
+        <div className="mt-2 pl-[36px] sm:pl-[48px]">
           {!showAll && (
-            <button className={btn.ghost} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+            <button className={`${btn.ghost} no-print`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
               {open ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />} {open ? 'Hide model answer' : 'Model answer & marking'}
             </button>
           )}
@@ -360,7 +387,7 @@ function PartBlock({ part, locked, showAll }: { part: PaperPart; locked: boolean
                   ))}
                 </ul>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-rule px-4 py-2.5">
+              <div className="no-print flex flex-wrap items-center gap-1.5 border-t border-rule px-4 py-2.5">
                 <span className="mr-1 text-[12.5px] text-ink-2">Mark yourself:</span>
                 {Array.from({ length: part.marks * 2 + 1 }, (_, i) => i / 2).map((m) => (
                   <button
