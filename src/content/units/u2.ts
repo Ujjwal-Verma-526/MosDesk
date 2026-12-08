@@ -382,8 +382,8 @@ For design, replace $\sigma_{yp}$ by the permissible stress $\sigma_t=\sigma_{yp
         title: 'The five theories',
         body: md`| Theory | Failure when | Plane stress ($\sigma_3=0$) | Use |
 |---|---|---|---|
-| **Maximum principal stress** (Rankine) | $\sigma_1=\sigma_{et}$ or $|\sigma_3|=\sigma_{ec}$ | $\max(|\sigma_1|,|\sigma_2|)=\sigma_{ult}$ | brittle |
-| **Maximum shear stress** (Tresca, Guest) | $\sigma_1-\sigma_3=\sigma_{yp}$ | $\max(|\sigma_1|,|\sigma_2|,|\sigma_1-\sigma_2|)=\sigma_{yp}$ | ductile (conservative) |
+| **Maximum principal stress** (Rankine) | $\sigma_1=\sigma_{et}$ or $\lvert\sigma_3\rvert=\sigma_{ec}$ | $\max(\lvert\sigma_1\rvert,\lvert\sigma_2\rvert)=\sigma_{ult}$ | brittle |
+| **Maximum shear stress** (Tresca, Guest) | $\sigma_1-\sigma_3=\sigma_{yp}$ | $\max(\lvert\sigma_1\rvert,\lvert\sigma_2\rvert,\lvert\sigma_1-\sigma_2\rvert)=\sigma_{yp}$ | ductile (conservative) |
 | **Maximum principal strain** (Saint Venant) | $\sigma_1-\nu(\sigma_2+\sigma_3)=\sigma_{et}$ | $\sigma_1-\nu\sigma_2=\sigma_{et}$ | rarely; brittle |
 | **Total strain energy** (Haigh) | $\sigma_1^2+\sigma_2^2+\sigma_3^2-2\nu(\sigma_1\sigma_2+\sigma_2\sigma_3+\sigma_3\sigma_1)=\sigma_{et}^2$ | $\sigma_1^2+\sigma_2^2-2\nu\sigma_1\sigma_2=\sigma_{et}^2$ | ductile |
 | **Shear strain (distortion) energy** (von Mises–Hencky) | $\tfrac12[(\sigma_1-\sigma_2)^2+(\sigma_2-\sigma_3)^2+(\sigma_3-\sigma_1)^2]=\sigma_{yp}^2$ | $\sigma_1^2+\sigma_2^2-\sigma_1\sigma_2=\sigma_{yp}^2$ | ductile (best) |
@@ -788,7 +788,7 @@ By contrast, Rankine compares 175 with 180 (safe, barely), and Tresca compares $
     difficulty: 2,
     prompt: 'Write a short note on the von Mises and Tresca theories of failure. (Nov 2019 Q6 a; Nov 2022 Q6 iii)',
     source: { kind: 'textbook', ref: '§12.4b', page: 446 },
-    solution: md`**Tresca (maximum shear stress, Guest).** Yielding starts when the absolute maximum shear stress reaches its value at yield in simple tension, $\sigma_{yp}/2$: $\sigma_1-\sigma_3=\sigma_{yp}$. For plane stress, $\max(|\sigma_1|,|\sigma_2|,|\sigma_1-\sigma_2|)=\sigma_{yp}$, which plots as a **hexagon** in the $(\sigma_1,\sigma_2)$ plane. It is simple and conservative, and is used for ductile materials.
+    solution: md`**Tresca (maximum shear stress, Guest).** Yielding starts when the absolute maximum shear stress reaches its value at yield in simple tension, $\sigma_{yp}/2$: $\sigma_1-\sigma_3=\sigma_{yp}$. For plane stress, $\max(\lvert\sigma_1\rvert,\lvert\sigma_2\rvert,\lvert\sigma_1-\sigma_2\rvert)=\sigma_{yp}$, which plots as a **hexagon** in the $(\sigma_1,\sigma_2)$ plane. It is simple and conservative, and is used for ductile materials.
 
 **von Mises (maximum distortion energy, Huber–Hencky).** Strain energy splits into a volumetric part and a distortion part, and only the distortion part causes yielding. For plane stress $U_d=\frac{1}{6G}(\sigma_1^2+\sigma_2^2-\sigma_1\sigma_2)$. Setting it equal to $\sigma_{yp}^2/6G$ gives $\sigma_1^2+\sigma_2^2-\sigma_1\sigma_2=\sigma_{yp}^2$, an **ellipse** that encloses the Tresca hexagon. It fits ductile test data best and is less conservative than Tresca (by up to 15%, in pure shear: $\tau_y=\sigma_{yp}/\sqrt3$ against $\sigma_{yp}/2$).
 
