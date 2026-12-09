@@ -9,6 +9,8 @@ import { torsionSteps, designResult, capacityResult } from '../src/lib/torsionSt
 import { TORSION_PYQ, TORSION_PRACTICE } from '../src/content/torsion'
 import { mohrSteps } from '../src/lib/mohrSteps'
 import { MOHR_PYQ, MOHR_PRACTICE } from '../src/content/mohr'
+import { DERIVATIONS } from '../src/content/derivations'
+import { getPaper, partsOf } from '../src/content/papers'
 import { sectionProps, shapes, shearStressAt } from '../src/lib/section'
 import { solveShaft } from '../src/lib/shaft'
 import { absMaxShear, equivalentStresses, hookeStrain, principal, transform } from '../src/lib/mohr'
@@ -273,6 +275,16 @@ for (const p of SFD_PROBLEMS) {
     }
   }
 }
+for (const d of DERIVATIONS)
+  for (const a of d.asked) {
+    const paper = getPaper(a.paperId)
+    const part = paper ? partsOf(paper).find((x) => x.id === a.partId) : undefined
+    if (!part || !/deriv/i.test(part.prompt)) {
+      failures++
+      console.error(`derivations: ${a.paperId}/${a.partId} missing or not a derivation`)
+    }
+  }
+
 if (failures) {
   console.error(`\n${failures} check(s) failed`)
   process.exitCode = 1

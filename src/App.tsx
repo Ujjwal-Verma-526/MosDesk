@@ -15,6 +15,7 @@ import { InsightsPage } from './pages/Insights'
 import { SfdBmdPage } from './pages/SfdBmd'
 import { TorsionPage } from './pages/Torsion'
 import { MohrPage } from './pages/Mohr'
+import { DerivationsPage } from './pages/Derivations'
 import { NotFound } from './pages/NotFound'
 
 function useApplyTheme() {
@@ -49,6 +50,7 @@ export function App() {
         <Route path="/sfd-bmd" element={<SfdBmdPage />} />
         <Route path="/torsion" element={<TorsionPage />} />
         <Route path="/mohr-circle" element={<MohrPage />} />
+        <Route path="/derivations" element={<DerivationsPage />} />
         <Route path="/formulas" element={<FormulasPage />} />
         <Route path="/diagrams" element={<DiagramsPage />} />
         <Route path="/revision" element={<RevisionPage />} />
